@@ -1,0 +1,1047 @@
+{
+  "compiler": "Homebrew clang version 20.1.8",
+  "cross_profile": {
+    "identical_pairs": 567,
+    "rf_power": 277,
+    "rf_stop": 212,
+    "rf_timer": 21,
+    "synthetic": true,
+    "wired": 57
+  },
+  "delta_checks": {
+    "includes_deltas_with_invalid_offsets": true,
+    "missing_final_newline_profiles": 2,
+    "normalised_crlf_profiles": 2,
+    "per_profile_changed_payload_bytes": [
+      50230,
+      55092
+    ],
+    "rejected": 53,
+    "round_trips": 2
+  },
+  "factory_comparison": {
+    "Engineering": [
+      "固件版本: F1.18",
+      "Version: F1.18"
+    ],
+    "Photo": [
+      "固件版本: F1.18",
+      "Version: F1.18"
+    ],
+    "screens": {
+      "dock-m-en": "08935b09060c00e12cd03e83f746dcca30cf595416b6383f1ccb87153472c5c3",
+      "dock-m-zh": "08935b09060c00e12cd03e83f746dcca30cf595416b6383f1ccb87153472c5c3",
+      "dock-multi-en": "ce6e771638ea889cf6c87a3ca5793ea551b09b11b9aeb389a3d3a1949f4e62c3",
+      "dock-multi-zh": "ce6e771638ea889cf6c87a3ca5793ea551b09b11b9aeb389a3d3a1949f4e62c3",
+      "dock-ttl-en": "8df92f4a2864e4731c54fcde348b282b701d106f6ad1c74a2f57ba897fbbf41e",
+      "dock-ttl-zh": "8df92f4a2864e4731c54fcde348b282b701d106f6ad1c74a2f57ba897fbbf41e",
+      "rx-m-en": "c276bc19c06995713436fb6a2aba15d2cae029d9f35fc6e28328bb7c91800c76",
+      "rx-m-zh": "c276bc19c06995713436fb6a2aba15d2cae029d9f35fc6e28328bb7c91800c76",
+      "rx-ttl-en": "6390bfef8b1faf998055abfa4a3739c042241d57d88c285d7c5a2644b114f202",
+      "rx-ttl-zh": "6390bfef8b1faf998055abfa4a3739c042241d57d88c285d7c5a2644b114f202"
+    },
+    "stock": [
+      "固件版本: V1.18",
+      "Version: V1.18"
+    ]
+  },
+  "factory_sha256": "34667d1b2b9dabad7b368cd8c711ad56520b327eddf34e76273cef9985705dc2",
+  "flashed": false,
+  "historical": {
+    "Engineering": {
+      "ack_parity": 192,
+      "archive": {
+        "BB12": {
+          "d0_ok": 5560,
+          "gate_timers": 0,
+          "pa0_starts": 0,
+          "rebuilt_frames": 5560
+        },
+        "before_identity": {
+          "d0_ok": 5560,
+          "gate_timers": 0,
+          "pa0_starts": 0,
+          "rebuilt_frames": 5560
+        },
+        "brand_only": {
+          "d0_ok": 5560,
+          "gate_timers": 0,
+          "pa0_starts": 0,
+          "rebuilt_frames": 5560
+        },
+        "busy_prefixes": 49
+      },
+      "boots": {
+        "BB12": {
+          "cases": 27,
+          "polls": {
+            "contacts": 0,
+            "d0": 80,
+            "e8": 0,
+            "starts": 0
+          },
+          "sent": [
+            "ok",
+            "late_pb15",
+            "early",
+            "late_c4"
+          ],
+          "starts": 0
+        },
+        "BB14": {
+          "cases": 27,
+          "polls": {
+            "contacts": 0,
+            "d0": 80,
+            "e8": 0,
+            "starts": 0
+          },
+          "sent": [
+            "ok",
+            "late_pb15",
+            "early",
+            "late_c4"
+          ],
+          "starts": 0
+        },
+        "BB15": {
+          "cases": 27,
+          "polls": {
+            "contacts": 0,
+            "d0": 80,
+            "e8": 0,
+            "starts": 0
+          },
+          "sent": [
+            "ok",
+            "late_pb15",
+            "early",
+            "late_c4"
+          ],
+          "starts": 0
+        },
+        "BB16": {
+          "cases": 27,
+          "polls": {
+            "contacts": 0,
+            "d0": 80,
+            "e8": 0,
+            "starts": 0
+          },
+          "sent": [
+            "ok",
+            "late_pb15",
+            "early",
+            "late_c4"
+          ],
+          "starts": 0
+        },
+        "BB17": {
+          "cases": 27,
+          "polls": {
+            "contacts": 800,
+            "d0": 1600,
+            "e8": 805,
+            "starts": 0
+          },
+          "sent": [],
+          "starts": 0
+        }
+      },
+      "gate_check": {
+        "model_entry": 1,
+        "pa0_starts": 0,
+        "pb15_entry": 1
+      },
+      "power_exchange": 5,
+      "power_keys": 16,
+      "reject": {
+        "one_bit_errors": 24,
+        "pa0_starts": 0,
+        "tags": 256,
+        "timeout_after_prefix": 24
+      }
+    },
+    "Photo": {
+      "ack_parity": 192,
+      "archive": {
+        "BB12": {
+          "d0_ok": 5560,
+          "gate_timers": 0,
+          "pa0_starts": 0,
+          "rebuilt_frames": 5560
+        },
+        "before_identity": {
+          "d0_ok": 5560,
+          "gate_timers": 0,
+          "pa0_starts": 0,
+          "rebuilt_frames": 5560
+        },
+        "brand_only": {
+          "d0_ok": 5560,
+          "gate_timers": 0,
+          "pa0_starts": 0,
+          "rebuilt_frames": 5560
+        },
+        "busy_prefixes": 49
+      },
+      "boots": {
+        "BB12": {
+          "cases": 27,
+          "polls": {
+            "contacts": 0,
+            "d0": 80,
+            "e8": 0,
+            "starts": 0
+          },
+          "sent": [
+            "ok",
+            "late_pb15",
+            "early",
+            "late_c4"
+          ],
+          "starts": 0
+        },
+        "BB14": {
+          "cases": 27,
+          "polls": {
+            "contacts": 0,
+            "d0": 80,
+            "e8": 0,
+            "starts": 0
+          },
+          "sent": [
+            "ok",
+            "late_pb15",
+            "early",
+            "late_c4"
+          ],
+          "starts": 0
+        },
+        "BB15": {
+          "cases": 27,
+          "polls": {
+            "contacts": 0,
+            "d0": 80,
+            "e8": 0,
+            "starts": 0
+          },
+          "sent": [
+            "ok",
+            "late_pb15",
+            "early",
+            "late_c4"
+          ],
+          "starts": 0
+        },
+        "BB16": {
+          "cases": 27,
+          "polls": {
+            "contacts": 1600,
+            "d0": 1600,
+            "e8": 1600,
+            "starts": 0
+          },
+          "sent": [],
+          "starts": 0
+        },
+        "BB17": {
+          "cases": 27,
+          "polls": {
+            "contacts": 0,
+            "d0": 80,
+            "e8": 0,
+            "starts": 0
+          },
+          "sent": [
+            "ok",
+            "late_pb15",
+            "early",
+            "late_c4"
+          ],
+          "starts": 0
+        }
+      },
+      "gate_check": {
+        "model_entry": 1,
+        "pa0_starts": 0,
+        "pb15_entry": 1
+      },
+      "power_exchange": 5,
+      "power_keys": 16,
+      "reject": {
+        "one_bit_errors": 24,
+        "pa0_starts": 0,
+        "tags": 256,
+        "timeout_after_prefix": 24
+      }
+    },
+    "boot_cases": [
+      "ok",
+      "pa15",
+      "no_c4",
+      "late_pb15",
+      "early",
+      "late_c4",
+      "bad_c4",
+      "bad_crc",
+      "missed",
+      "continued",
+      "interference",
+      "changed",
+      "select",
+      "gate_on",
+      "power_lost",
+      "nod0",
+      "key",
+      "usb",
+      "inhibit",
+      "failed_bb",
+      "foreign",
+      "wrong_brand",
+      "drive",
+      "active",
+      "busy",
+      "bad_image",
+      "lost_ack"
+    ],
+    "boot_combinations": 270,
+    "event_source": "reconstructed BB12 contact records, not new captures",
+    "historical_baseline": {
+      "frames": 32,
+      "name": "iT32_V1.18_FTTLA-BB14-RC3.bin",
+      "replay_sets": 84,
+      "reproduced": [
+        "bad_status",
+        "compensation",
+        "coverage",
+        "crc",
+        "labels",
+        "mixed",
+        "reference",
+        "rf_high",
+        "wake_hold"
+      ],
+      "sha256": "7f974c3ca2a584d425e158e16f78a9b6b586a8adf44dffcd8929db61628e8373"
+    },
+    "settings_migration": {
+      "cases": 120,
+      "locked_roundtrips": 16,
+      "modes": [
+        "auto",
+        "film",
+        "TTL",
+        "M",
+        "Multi"
+      ],
+      "old_peer_inherited": false,
+      "reread_after_save": true,
+      "versions": [
+        "BB14 RC3",
+        "BB15 Photo v1",
+        "BB15 Engineering v1"
+      ]
+    },
+    "source_events": 5560,
+    "v4_upgrade": {
+      "cases": 48,
+      "photo_example": "simulated v4 D4 record, not a new shot",
+      "prior_sha256": [
+        "b2712a978e2bd20bad58c5780684fe7628ada85a8632058ff7c09c1a5dafd892",
+        "b0a2a3a7b468bb3489a9e2c98e8b8e9a72e8319c77cc8f574aee6dd4666e4698"
+      ],
+      "reboots_per_case": 2,
+      "retained_gate_example_us": 104.7,
+      "same_profile_shoe_unchanged": true,
+      "transient_trim_peer_merit_cleared": true
+    }
+  },
+  "model": "iT32 square + X5 N",
+  "physical_tests": false,
+  "profiles": {
+    "Engineering": {
+      "filename": "iT32_F1.18_Engineering.bin",
+      "layout": {
+        "diff_bytes": {
+          "000000..090273": 279,
+          "090274..09ffff": 51400,
+          "0a0000..0a7263": 52,
+          "0a7264..0a7fff": 3361,
+          "0a8000..0e0fff": 0,
+          "0e1000..0e100f": 16,
+          "0e1010..0e1027": 0
+        },
+        "diff_total": 55108,
+        "image_size": 921640,
+        "internal_label": "iT32_V1.18.bin",
+        "lamp_heap": 264,
+        "sha256": "ec46024730554a38419e8dca120906706639d623d5ff5908a8bb0725aa24cd4f",
+        "x5_heap": 208,
+        "x5_sha256": "7a520117cb528adfbe2cb03665faa3f76be92ad119cddfd599f995869083b4bb"
+      },
+      "radio": {
+        "arm_bits": true,
+        "arrival_sweep": 129,
+        "bad_start_payload_bits": 24,
+        "bad_stop_bits": 32,
+        "calibration": {
+          "clocks_mhz": [
+            56,
+            168
+          ],
+          "deadlines_per_point": 2,
+          "dwt_spi_cut_points": 117,
+          "edge_delay_checks": 108,
+          "optical_measurement": false,
+          "poll_cycles": [
+            21,
+            31,
+            47
+          ],
+          "short_width_cases": 7,
+          "simulated_after_gpio_cycles": [
+            0,
+            1871,
+            6197
+          ],
+          "simulated_max_error_us": 0.2869,
+          "start_variants": 5
+        },
+        "dial": {
+          "capped": 68,
+          "dial_checks": 3444,
+          "invalid_anchors": 8,
+          "nominal_steps": 21,
+          "voltage_rounding": 560
+        },
+        "forced_expiry_points": 117,
+        "fttl_fec_cases": 57,
+        "interlocks": 27,
+        "locked_sweep_cases": 342,
+        "nominal_cycles_per_tick": 168,
+        "original_counterexamples": [
+          [
+            {
+              "cap": 462,
+              "end": "radio_stop",
+              "fec": 1,
+              "gate_ticks": 16080,
+              "interrupted": null,
+              "queries": 117,
+              "stop": 79,
+              "timer_us": 462
+            },
+            {
+              "cap": 462,
+              "end": "radio_stop",
+              "fec": 2,
+              "gate_ticks": 16080,
+              "interrupted": null,
+              "queries": 117,
+              "stop": 79,
+              "timer_us": 462
+            }
+          ],
+          [
+            {
+              "cap": 462,
+              "end": "radio_stop",
+              "fec": 2,
+              "gate_ticks": 21120,
+              "interrupted": null,
+              "queries": 117,
+              "stop": 109,
+              "timer_us": 462
+            },
+            {
+              "cap": 462,
+              "end": "radio_stop",
+              "fec": 3,
+              "gate_ticks": 21120,
+              "interrupted": null,
+              "queries": 117,
+              "stop": 109,
+              "timer_us": 462
+            }
+          ],
+          [
+            {
+              "cap": 125,
+              "end": "radio_stop",
+              "fec": 0,
+              "gate_ticks": 12384,
+              "interrupted": null,
+              "queries": 117,
+              "stop": 57,
+              "timer_us": 125
+            },
+            {
+              "cap": 125,
+              "end": "radio_stop",
+              "fec": 0,
+              "gate_ticks": 12552,
+              "interrupted": null,
+              "queries": 117,
+              "stop": 58,
+              "timer_us": 125
+            }
+          ]
+        ],
+        "spi_fault_cases": 8,
+        "stale_then_valid": true,
+        "timing_model": "Synthetic SysTick and FIFO, not calibrated optical or radio delay.",
+        "transitions": {
+          "correlated_histories": 16,
+          "dock": 4,
+          "reconnections": 3,
+          "wireless": 12
+        }
+      },
+      "reader": {
+        "idle_faults": 4,
+        "invalid_confirmations": 10,
+        "monitor_time": "simulated",
+        "post_flash": {
+          "ordinary_read_accepts_prior_shot": true,
+          "post_flash_faults": 5,
+          "waited_for_ready": true
+        },
+        "receiver_brand_states": 5,
+        "requires_new_d0_and_e1": true,
+        "screen_races": 3,
+        "snapshot_checks": {
+          "raw_vs_decoded_hotplug_races": 2,
+          "reset_invalidates_prior_arm": true,
+          "reset_preserves_gate_history": true
+        }
+      },
+      "replays": {
+        "reader": [
+          "live D0 and E1 required, read-only CLI, idle warnings, CRC suppression, five RX brand states and JSONL"
+        ],
+        "shoe": [
+          "X5 BB17, tail 64 B, heap 208 B",
+          "16 original CH3 DMA cycles plus 2 isolated CH8 conversions",
+          "16 ADC guards, three latched hardware faults and ADC debounce",
+          "bit-level RF E1/E2/E3, 15 SO faults, M/TTL rearm, X preemption, busy, CS/IRQ/EXTI restore",
+          "wired PB7 immediate short STOP and level release, stale, software, route, detach and invalid D1",
+          "split keep-awake is limited to an armed detached automatic timeout",
+          "split FTTL green after PA6 STOP only, native M/low-battery LED and reattach reset",
+          "BA/BB, D1, E1 and LCD, two bad D1, detached wake, valid OFF, profile transport",
+          "11 detents, X5 ADC8 filtered pair, E8/E1 over simulated SPI, lamp UI exit",
+          "decoded TX bytes -> lamp E3/duplicate/CRC, E1 START and E2 GPIO STOP",
+          "bad checksum inhibits trigger, valid frame restores it, PA6 alternate function, EXTI6 and disconnected shoe inhibit trigger",
+          "ARM EXTI6 latch sampling, native IRQ clear and GPIO-neutral restoration",
+          "actual X5 ARM capture, five wire pages, body native ACK and raw camera bytes",
+          "clean E8 needs one pass, all ACKs hidden or one CRC failure needs two",
+          "X-to-Q timing before and after PB7 release, unchanged body gate and no-Q deadline",
+          "startup UG does not set UIF, real TIM17 overflow reports reason 3"
+        ],
+        "ui": [
+          "legacy FTTL + H migration, two cold boots, rear, stock TTL and manual HSS",
+          "native settings journal append, cold FTTL restore, reset and legacy/corrupt records",
+          "76 corrupt records, lock on reload and explicit TTL acknowledgement"
+        ],
+        "v118": [
+          "cap readiness, HSS, stock busy interlocks and two non-Nikon subpages",
+          "native version exchange, menu visibility and stale preference with an unmatched shoe",
+          "measured gate transitions, pre/post DMA samples and early sync-release reason",
+          "FTTL H button and style, 50 sync writer cases, native HSS restore, D1 and STOP",
+          "LCD-off, full FTTL clock and stock idle decisions in 117 cases",
+          "first X/STOP after idle and existing low battery, off and pending sleep paths",
+          "idle D1, low-speed E8 pause and recovery, valid vs bad B6, FSQ2 policy",
+          "exact BB fault counters and D0 diagnostics deferred until operation",
+          "native BB/FF SPI replies, validated C4 boot phases, and on-image USB readback",
+          "stock wake guard, recovery PB15-low window and genuine Nikon C4 gating",
+          "BB02..BB17 except current BB17, including factory BB04, require C4",
+          "bounded phase-1 wait, late genuine C4, and native update dispatch",
+          "c8 8b cc 2c 00 00 80; 512 segments and 32 block checksums",
+          "actual D1, PB15 live/latched inputs, 1720 USB LCD tiles and screen bounds",
+          "stock vs BB17 PC2/EXTI2, OFF/S1/S2, no optical firing in FTTL, Wi-Off and RX",
+          "both native ADC schedules read 1,3,4,6,7,10 only. No ADC12 brightness data inferred",
+          "FTTL wired/RX LCD off, timeout refresh, 11 guards, stale and duplicate hints, clock wrap, no firing, full USB"
+        ]
+      },
+      "runtime": {
+        "blocked_vendor_writes": 36,
+        "boot_peer_cases": 26,
+        "c4_frames": 4,
+        "history_depth": 8,
+        "identity": "4631313804170100",
+        "lcd_tiles": 1720,
+        "spi_pages": 5,
+        "wired_wake": 1
+      },
+      "shoe": {
+        "free_flash": 64,
+        "heap": 208,
+        "offsets": {
+          "diag_flush": 31594,
+          "diag_main_tick": 31510,
+          "monitor": 32212,
+          "rf_command": 32166,
+          "rf_wait": 32174,
+          "rf_yield": 32188,
+          "sample_x_and_stop": 29536,
+          "split_send": 31980,
+          "split_tx_stop": 29952
+        },
+        "revision": 23,
+        "sha256": "7a520117cb528adfbe2cb03665faa3f76be92ad119cddfd599f995869083b4bb"
+      },
+      "ui": {
+        "journal": {
+          "merit_restored": 0,
+          "records": 3,
+          "trim_restored": 0,
+          "words": 60
+        },
+        "language_checks": {
+          "glyph_checks": 145,
+          "saved_language_reboots": 4,
+          "unique_cjk": 56
+        },
+        "local_fec_inputs": 10,
+        "locked_records": 76,
+        "merit": {
+          "cases": 26,
+          "exit_ms": 5000,
+          "first_counted": 11,
+          "full_sync_ready_and_inhibited": true,
+          "guard": 10,
+          "keys": [
+            "power",
+            "set",
+            "menu"
+          ],
+          "short_touch": true,
+          "wrap": true
+        },
+        "native_language_views": {
+          "en": 41,
+          "zh": 41
+        },
+        "rendered_views": [
+          "Wi-Off",
+          "RX"
+        ],
+        "sync_cases": 110
+      },
+      "v118": {
+        "boot_without_valid_c4": "no send",
+        "stock_photocell": true,
+        "unchanged_native_timers": {
+          "M": {
+            "loads": [
+              30240
+            ],
+            "ticks": 180
+          },
+          "Multi": {
+            "loads": [
+              588000
+            ],
+            "ticks": 3500
+          },
+          "TTL": {
+            "loads": [
+              4368
+            ],
+            "ticks": 26
+          }
+        },
+        "valid_and_invalid_c4_peers": [
+          "BB02",
+          "BB03",
+          "BB04",
+          "BB05",
+          "BB06",
+          "BB07",
+          "BB08",
+          "BB09",
+          "BB0A",
+          "BB0B",
+          "BB0C",
+          "BB0D",
+          "BB0E",
+          "BB0F",
+          "BB10",
+          "BB11",
+          "BB12",
+          "BB13",
+          "BB14",
+          "BB15",
+          "BB16"
+        ],
+        "x5_block_checks": 32,
+        "x5_segments": 512
+      },
+      "x5": "BB17"
+    },
+    "Photo": {
+      "filename": "iT32_F1.18_Photo.bin",
+      "layout": {
+        "diff_bytes": {
+          "000000..090273": 268,
+          "090274..09ffff": 48092,
+          "0a0000..0a7263": 41,
+          "0a7264..0a7fff": 1829,
+          "0a8000..0e0fff": 0,
+          "0e1000..0e100f": 16,
+          "0e1010..0e1027": 0
+        },
+        "diff_total": 50246,
+        "image_size": 921640,
+        "internal_label": "iT32_V1.18.bin",
+        "lamp_heap": 264,
+        "sha256": "9aff5bfe96c3c3df4f3a9b62ffc5618cee7ff2c7b98d85e3c8d6354e6bfd8e0f",
+        "x5_heap": 440,
+        "x5_sha256": "cfb193f265211c074810431ee0607fce3a6803684f5dc72c94089f3ef1162c02"
+      },
+      "radio": {
+        "arm_bits": true,
+        "arrival_sweep": 129,
+        "bad_start_payload_bits": 24,
+        "bad_stop_bits": 32,
+        "calibration": {
+          "clocks_mhz": [
+            56,
+            168
+          ],
+          "deadlines_per_point": 2,
+          "dwt_spi_cut_points": 117,
+          "edge_delay_checks": 108,
+          "optical_measurement": false,
+          "poll_cycles": [
+            21,
+            31,
+            47
+          ],
+          "short_width_cases": 7,
+          "simulated_after_gpio_cycles": [
+            0,
+            1871,
+            6197
+          ],
+          "simulated_max_error_us": 0.2869,
+          "start_variants": 5
+        },
+        "dial": {
+          "capped": 68,
+          "dial_checks": 3444,
+          "invalid_anchors": 8,
+          "nominal_steps": 21,
+          "voltage_rounding": 560
+        },
+        "forced_expiry_points": 117,
+        "fttl_fec_cases": 57,
+        "interlocks": 27,
+        "locked_sweep_cases": 342,
+        "nominal_cycles_per_tick": 168,
+        "original_counterexamples": [
+          [
+            {
+              "cap": 462,
+              "end": "radio_stop",
+              "fec": 1,
+              "gate_ticks": 16080,
+              "interrupted": null,
+              "queries": 117,
+              "stop": 79,
+              "timer_us": 462
+            },
+            {
+              "cap": 462,
+              "end": "radio_stop",
+              "fec": 2,
+              "gate_ticks": 16080,
+              "interrupted": null,
+              "queries": 117,
+              "stop": 79,
+              "timer_us": 462
+            }
+          ],
+          [
+            {
+              "cap": 462,
+              "end": "radio_stop",
+              "fec": 2,
+              "gate_ticks": 21120,
+              "interrupted": null,
+              "queries": 117,
+              "stop": 109,
+              "timer_us": 462
+            },
+            {
+              "cap": 462,
+              "end": "radio_stop",
+              "fec": 3,
+              "gate_ticks": 21120,
+              "interrupted": null,
+              "queries": 117,
+              "stop": 109,
+              "timer_us": 462
+            }
+          ],
+          [
+            {
+              "cap": 125,
+              "end": "radio_stop",
+              "fec": 0,
+              "gate_ticks": 12384,
+              "interrupted": null,
+              "queries": 117,
+              "stop": 57,
+              "timer_us": 125
+            },
+            {
+              "cap": 125,
+              "end": "radio_stop",
+              "fec": 0,
+              "gate_ticks": 12552,
+              "interrupted": null,
+              "queries": 117,
+              "stop": 58,
+              "timer_us": 125
+            }
+          ]
+        ],
+        "spi_fault_cases": 8,
+        "stale_then_valid": true,
+        "timing_model": "Synthetic SysTick and FIFO, not calibrated optical or radio delay.",
+        "transitions": {
+          "correlated_histories": 0,
+          "dock": 4,
+          "reconnections": 3,
+          "wireless": 12
+        }
+      },
+      "reader": {
+        "idle_faults": 4,
+        "invalid_confirmations": 10,
+        "monitor_time": "simulated",
+        "post_flash": {
+          "ordinary_read_accepts_prior_shot": true,
+          "post_flash_faults": 5,
+          "waited_for_ready": true
+        },
+        "receiver_brand_states": 5,
+        "requires_new_d0_and_e1": true,
+        "screen_races": 0,
+        "snapshot_checks": {
+          "raw_vs_decoded_hotplug_races": 0,
+          "reset_invalidates_prior_arm": true,
+          "reset_preserves_gate_history": true
+        }
+      },
+      "replays": {
+        "reader": [
+          "live D0 and E1 required, read-only CLI, idle warnings, CRC suppression, five RX brand states and JSONL"
+        ],
+        "shoe": [
+          "X5 BB16, tail 1644 B, heap 440 B",
+          "16 original CH3 DMA cycles plus 2 isolated CH8 conversions",
+          "16 ADC guards, three latched hardware faults and ADC debounce",
+          "bit-level RF E1/E2/E3, 15 SO faults, M/TTL rearm, X preemption, busy, CS/IRQ/EXTI restore",
+          "wired PB7 immediate short STOP and level release, stale, software, route, detach and invalid D1",
+          "split keep-awake is limited to an armed detached automatic timeout",
+          "split FTTL green after PA6 STOP only, native M/low-battery LED and reattach reset",
+          "BA/BB, D1, E1 and LCD, two bad D1, detached wake, valid OFF, profile transport",
+          "11 detents, X5 ADC8 filtered pair, E8/E1 over simulated SPI, lamp UI exit",
+          "decoded TX bytes -> lamp E3/duplicate/CRC, E1 START and E2 GPIO STOP",
+          "bad checksum inhibits trigger, valid frame restores it, PA6 alternate function, EXTI6 and disconnected shoe inhibit trigger"
+        ],
+        "ui": [
+          "legacy FTTL + H migration, two cold boots, rear, stock TTL and manual HSS",
+          "native settings journal append, cold FTTL restore, reset and legacy/corrupt records",
+          "76 corrupt records, lock on reload and explicit TTL acknowledgement"
+        ],
+        "v118": [
+          "cap readiness, HSS, stock busy interlocks and two non-Nikon subpages",
+          "native version exchange, menu visibility and stale preference with an unmatched shoe",
+          "measured gate transitions, pre/post DMA samples and early sync-release reason",
+          "FTTL H button and style, 50 sync writer cases, native HSS restore, D1 and STOP",
+          "LCD-off, full FTTL clock and stock idle decisions in 117 cases",
+          "first X/STOP after idle and existing low battery, off and pending sleep paths",
+          "idle D1, low-speed E8 pause and recovery, valid vs bad B6, FSQ2 removed",
+          "exact BB fault counters and D0 diagnostics deferred until operation",
+          "native BB/FF SPI replies, validated C4 boot phases, and on-image USB readback",
+          "stock wake guard, recovery PB15-low window and genuine Nikon C4 gating",
+          "BB02..BB17 except current BB16, including factory BB04, require C4",
+          "bounded phase-1 wait, late genuine C4, and native update dispatch",
+          "c8 7c 9e 30 00 00 80; 512 segments and 32 block checksums",
+          "stock vs BB16 PC2/EXTI2, OFF/S1/S2, no optical firing in FTTL, Wi-Off and RX",
+          "both native ADC schedules read 1,3,4,6,7,10 only. No ADC12 brightness data inferred",
+          "FTTL wired/RX LCD off, timeout refresh, 11 guards, stale and duplicate hints, clock wrap, no firing, full USB"
+        ]
+      },
+      "runtime": {
+        "blocked_vendor_writes": 36,
+        "boot_peer_cases": 26,
+        "c4_frames": 4,
+        "history_depth": 1,
+        "identity": "4631313804160000",
+        "lcd_tiles": 0,
+        "spi_pages": 0,
+        "wired_wake": 1
+      },
+      "shoe": {
+        "free_flash": 1644,
+        "heap": 440,
+        "offsets": {
+          "diag_flush": 30182,
+          "diag_main_tick": 30098,
+          "monitor": 30632,
+          "rf_command": 30586,
+          "rf_wait": 30594,
+          "rf_yield": 30608,
+          "sample_x_and_stop": 29536,
+          "split_send": 30400,
+          "split_tx_stop": 29898
+        },
+        "revision": 22,
+        "sha256": "cfb193f265211c074810431ee0607fce3a6803684f5dc72c94089f3ef1162c02"
+      },
+      "ui": {
+        "journal": {
+          "merit_restored": 0,
+          "records": 3,
+          "trim_restored": 0,
+          "words": 60
+        },
+        "language_checks": {
+          "glyph_checks": 145,
+          "saved_language_reboots": 4,
+          "unique_cjk": 56
+        },
+        "local_fec_inputs": 10,
+        "locked_records": 76,
+        "merit": {
+          "cases": 26,
+          "exit_ms": 5000,
+          "first_counted": 11,
+          "full_sync_ready_and_inhibited": true,
+          "guard": 10,
+          "keys": [
+            "power",
+            "set",
+            "menu"
+          ],
+          "short_touch": true,
+          "wrap": true
+        },
+        "native_language_views": {
+          "en": 41,
+          "zh": 41
+        },
+        "rendered_views": [
+          "Wi-Off",
+          "RX"
+        ],
+        "sync_cases": 110
+      },
+      "v118": {
+        "boot_without_valid_c4": "no send",
+        "stock_photocell": true,
+        "unchanged_native_timers": {
+          "M": {
+            "loads": [
+              30240
+            ],
+            "ticks": 180
+          },
+          "Multi": {
+            "loads": [
+              588000
+            ],
+            "ticks": 3500
+          },
+          "TTL": {
+            "loads": [
+              4368
+            ],
+            "ticks": 26
+          }
+        },
+        "valid_and_invalid_c4_peers": [
+          "BB02",
+          "BB03",
+          "BB04",
+          "BB05",
+          "BB06",
+          "BB07",
+          "BB08",
+          "BB09",
+          "BB0A",
+          "BB0B",
+          "BB0C",
+          "BB0D",
+          "BB0E",
+          "BB0F",
+          "BB10",
+          "BB11",
+          "BB12",
+          "BB13",
+          "BB14",
+          "BB15",
+          "BB17"
+        ],
+        "x5_block_checks": 32,
+        "x5_segments": 512
+      },
+      "x5": "BB16"
+    }
+  },
+  "read_device": false,
+  "release": "iT32 FTTL F1.18",
+  "reproducible_builds_per_profile": 2,
+  "same_lvgl_frames": {
+    "dock-camera": "bd2d5661d7d217d670d02704acc813b38d3114611166217c58b6a7f0b04f9f2a",
+    "dock-check-x5-fw": "63a90a8c677a728ac037fab7ebd5598dbd8b2dcbd2c41ff7edd82ff2ec75df73",
+    "dock-empty": "85e63d1e9a0a1a91c315fcedd6e65caf237d45a7604ce8b01ff53bf18dffb584",
+    "dock-expired": "bd2d5661d7d217d670d02704acc813b38d3114611166217c58b6a7f0b04f9f2a",
+    "dock-fraction": "ffe29230320f9b43cd3f1896de6471acda9e8cc7004fe72dcb658c503eca31e7",
+    "dock-guard": "bd2d5661d7d217d670d02704acc813b38d3114611166217c58b6a7f0b04f9f2a",
+    "dock-invalid": "85e63d1e9a0a1a91c315fcedd6e65caf237d45a7604ce8b01ff53bf18dffb584",
+    "dock-lift": "bd20a25dda4d2b145ab8848991c2a4ec46a1f3b423e0af77a073fcf101865d7e",
+    "dock-limit": "11045d4cac52e6742123d852d8274e0171470a0d2bbc715be4c0e660e4493f04",
+    "dock-low": "60455e854293afe077af7118a8c72e15ed75d8230adb25b6d302e323c002dfaa",
+    "dock-merit": "d2e9047b18ac1018c63f5ba5fa4efbf124e3e324b1113ec3567358873a8fdf27",
+    "dock-merit-999": "4856368d68cc7573894f65c6f82c6cd47e4863875264d2249ba8333f8ad04d1a",
+    "dock-merit-9999": "c0836c0889b7f10f37daad5c1ef42fcd52651d1998ffdadc8c590172e74725b8",
+    "dock-merit-99999": "346053c8a07f094eeaececb8227b2070a2f92be3aa8c178fa87e5e5dc6ce671c",
+    "dock-merit-999999": "75d51a71e5a06f26b094ea8c9e231bdc2912016d4565e206840f8e8a32fbc8d3",
+    "dock-merit-total": "2666322a719724feef32ad2748b298fcf8e6724aff6c2620006b0aec08a6e896",
+    "dock-native": "8df92f4a2864e4731c54fcde348b282b701d106f6ad1c74a2f57ba897fbbf41e",
+    "dock-pair-x5-n": "84bc252816e4deb0eb6e4e19bd08271934c23ad22e7500f191ca9dfa6bd1a9a0",
+    "dock-profile-error": "69a3122710bb46f16bd55f701c44da7652ddc4c6e28439d29a9438158bdbaf72",
+    "dock-third": "e631715b69fb49e40ec20631d7128ba3eee5db2ebbc84ee4849aaa4a03c0b8a2",
+    "dock-turn-h-off": "5a1911d52d5c51d0c975d91714288a3a2df60fc6aa0fc18f475085dd6244c2fd",
+    "rx-check-x5-fw": "bdd64b3f32f5c79ada923772b39c10c9718fcf0ad47d54c50541704dff52a852",
+    "rx-empty": "384f3eba7c90c284992cd3a284a779bcbc6f5ebd10172d39bb3e0e3ff3c0b262",
+    "rx-limit": "dda403e179df8fa7d11d8a3463bf7e956a6b3411a9dc4ce4649b9264d9182832",
+    "rx-local": "44299bfa4fd7344c9cd5b7c6195e893d20fecd5b7364c51b0ead937d021f997b",
+    "rx-locked": "750e0905073472a7ce4db781f16d8c710f4529743da6bb244e618a839f20dcf8",
+    "rx-long": "24c30d24ad84b7fb75e3174e1e5defa32faa46d14914040a73397ac00076aaf4",
+    "rx-low": "bac0be84c9144e22ddefe92ef76f603933c8b5b24f5aafac67960b9e2d2de61b",
+    "rx-maximum": "f3e0b18f727dafd6f56c83285799500dc1341793400b53526e68dbc5224fd96e",
+    "rx-minimum": "a531538bd0c4e3743d1a5071a3604464bf708a8668c83a47b5928118eab3a9f9",
+    "rx-minus": "30bf3dd69e5346977018be04bb6a00fc5373586f3827e09cd3f864572810da56",
+    "rx-native": "6390bfef8b1faf998055abfa4a3739c042241d57d88c285d7c5a2644b114f202",
+    "rx-pair-x5-n": "de15c23fd0be577a45c2c4ed489218b3193015da9cecb6c6f88278b0bdb727bf",
+    "rx-plus": "ce67807d03532a573dada6a8409c9a916ee79b0b8f51eefe3e324d2a859a4b2b",
+    "rx-plus-one": "97a817ac6e0ca81587ed66c89a212924803c8094d2bfeee5039196aaa6dfa510",
+    "rx-profile-error": "048553f775497b99c621cbf9ed88a01b31a10edec5912773e91a3262854becbe",
+    "rx-radio-stop": "31fcc8cdb508e6bf46185785aa99ea1ac268372bb5de4c84edce2719e5477eee",
+    "rx-third": "3cf64913bd30f7ceaeff5ad9758b1c4970c8f3a08e905931d6ff5ba2c49a0c47",
+    "rx-turn-h-off": "134936faf87b86af150784e17a22dfd4154722e07d825256a40573ac46a6e9c6",
+    "rx-two-fractions": "f7163e2de338bf8eb025774f917aafa3e7dba46101e27ee83a8fb2a3ce048822",
+    "rx-unlocked": "be60610fc3d1639261f8b1ddc98f6a7499e7e9d47501e5abd7c94406a14c61fd"
+  },
+  "scope": "offline only: native ARM/Thumb instructions and simulated endpoints",
+  "tools": {
+    "capstone": "5.0.7",
+    "python": "3.12.11",
+    "unicorn": "2.1.4"
+  }
+}
