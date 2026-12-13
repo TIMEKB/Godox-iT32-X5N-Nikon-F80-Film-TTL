@@ -531,7 +531,8 @@ def main():
                 f.write(data)
     for name, digest in zip(c.NAMES, c.DIGESTS, strict=True):
         print(digest, name)
-    print("PASS: both targets, two builds each, 42 paired LVGL frames, offline only.")
+    frames = len(report["same_lvgl_frames"])
+    print(f"PASS: both targets, two builds each, {frames} paired LVGL frames, offline only.")
 
 
 if __name__ == "__main__":
