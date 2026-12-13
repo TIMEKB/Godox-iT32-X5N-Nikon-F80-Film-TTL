@@ -58,4 +58,18 @@ python3 it32_clean_read.py --profile Photo --verify --fresh --seconds 180
 
 </details>
 
+## 闪光原理
+
+TTL 是 Through The Lens 的缩写，表示相机通过镜头测光。测光时机和热靴信号因系统而异。
+
+![以主闪开始为界，比较胶片 TTL 和数码 i-TTL 的测光时刻](assets/ttl-timing.png)
+
+**F80 标准胶片 TTL，边闪边测。** 快门打开，机身通过 X 触点触发主闪。主体反射的光经镜头落到胶片上。机身的测光元件累计胶片面反射的光量，达到目标就通过热靴发出 STOP。合体时，X5 N 随即释放同步线，iT32 据此停闪。灯体无需先知道焦距、光圈或 ISO。空仓时反射条件变了，即使收到 STOP，也无法据此判断装片后的曝光。[尼康胶片面测光示例](https://nij.nikon.com/products/lineup/slr/fm3a/features.html) · [F80 热靴规格](https://nij.nikon.com/products/lineup/slr/f80df80s/spec.html)
+
+**尼康数码 i-TTL，先测再闪。** 主闪前，灯发出监控预闪。机身测量经镜头返回的预闪光，计算所需的主闪光量，再让灯按计算结果闪光。F80 搭配兼容闪光灯和镜头做 3D 均衡补光时也会预闪，所以仅凭预闪无法判断控制方式。[尼康 D7500 闪光控制](https://onlinemanual.nikonimglib.com/d7500/zh-cn/18_flash_photography_02.html) · [F80 手册第 80、88–89 页](https://nij.nikon.com/cms/support/manual/slr/F80_Jp_07.pdf#page=80)
+
+**从 f/4 收到 f/8 会怎样？** 固定机位、灯位、目标和 ISO，收小两档光圈，进光量降到原来的 1/4。若以闪光为主，要让主体一样亮，理论上需要原来 4 倍的闪光量。F80 通常会更晚发 STOP，数码 i-TTL 则会事先算出需要更多光。闪光量与闪光时长并不成正比。
+
+**为什么分体要设上限？** 无线转发 STOP 需要时间，信号在路上时灯还在发光。分体时，iT32 用上一次合体记录设定本地上限，收到有效 STOP 可提前停闪。若沿用 f/4 的基准拍 f/8，灯可能先显示「达到设定功率」，导致欠曝。改变光圈、距离或灯位后，建议合体重拍一张，再按需用拨轮微调。
+
 [回到首页](README.md) · [验证与限制](TESTING.md)
