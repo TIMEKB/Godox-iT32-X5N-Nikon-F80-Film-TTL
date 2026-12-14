@@ -1,4 +1,4 @@
-"""Shared V1.18 helper for FTTL F1.18. Historical entry points omitted."""
+"""Shared V1.18 helper for FTTL F1.20. Historical entry points omitted."""
 LINK_HEAP_BASE = 0x200006F8
 
 TRACE_SOURCE = 0x20000610

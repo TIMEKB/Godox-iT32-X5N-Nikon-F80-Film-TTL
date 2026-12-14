@@ -1,4 +1,4 @@
-/* Square iT32 V1.18, FTTL F1.18. Last mounted FTTL exposure, read-only
+/* Square iT32 V1.18, FTTL F1.20. Last mounted FTTL exposure, read-only
  * on the radio side. No extra flash writes and no new firing paths. */
 #include <stdint.h>
 #include <stddef.h>
@@ -27,8 +27,10 @@
 #define QUICK_MODE W(0x20001910)
 #define FONT 0x0806ac48U
 #define D5_HINT 0xe3U
-#define RX_CAP 950U
-#define RX_CAP_TENTHS (10U * RX_CAP)
+#define FULL_STEP 21U
+#define FIRST_READY 448U
+#define MAX_FULL_US 4272U
+#define MAX_RECORDED_TENTHS 50000U
 #define MERIT_IDLE_MS 5000U
 #define MERIT_GUARD 10U
 #define MANUAL_TABLE 0x080628c0U
@@ -50,11 +52,12 @@ struct state {
     uint8_t ui_code, showing, distance_hidden;
     int8_t arm_trim;
     uint8_t dismiss; /* latched by the stock key, touch and PB15 handlers */
+    uint16_t full_us; /* frozen RX ceiling for the two timer paths */
 };
 _Static_assert(offsetof(struct state, dock) == 0 && offsetof(struct state, trim) == 4 &&
                    offsetof(struct state, rx_seen) == 6 && offsetof(struct state, merit_steps) == 7 &&
                    offsetof(struct state, arm_tenths) == 16 && offsetof(struct state, dismiss) == 92 &&
-                   sizeof(struct state) == 96,
+                   offsetof(struct state, full_us) == 94 && sizeof(struct state) == 96,
                "locked power RAM");
 static unsigned lock(void)
 {
@@ -79,7 +82,7 @@ static int enabled(void)
 static int measured(uint32_t w)
 {
     unsigned t = w & 65535U, v = (w >> 16) & 4095U;
-    return t && t <= 20000U && v && v <= 1023U && (w >> 28) >= 1 && (w >> 28) <= 4;
+    return t && t <= MAX_RECORDED_TENTHS && v && v <= 1023U && (w >> 28) >= 1 && (w >> 28) <= 4;
 }
 static int mounted(uint32_t w)
 {
@@ -89,20 +92,33 @@ static unsigned limited(unsigned v)
 {
     return v < 495U ? v : 495U;
 }
-/* Stock manual M steps in thirds. Entry 0 is 1/128. Entry 20 is
- * 1/2 + 0.7. Full power is outside the FTTL timer envelope. */
+/* Native normal M steps (1/128 through 1/1, index 80). Both verified
+ * banks have the same values. v is nonzero and has already been limited. */
 static unsigned manual_us(unsigned i, unsigned v)
 {
     unsigned j = 10U + (10U * i + 1U) / 3U;
     unsigned us = H(MANUAL_TABLE + 2U * j) * 245025U / (v * v);
     return us < 5500U ? us : 5500U;
 }
+/* Match the stock 1/1 budget across the ready range. Keep a finite
+ * upper bound even when previewing a stale or invalid ADC value. No
+ * setting changes the stock ready, inhibit or thermal decisions. */
+static unsigned full_us(unsigned adc)
+{
+    unsigned v = adc >= FIRST_READY && adc <= 1023U ? limited(adc) : 495U;
+    unsigned us = manual_us(FULL_STEP, v);
+    return us <= MAX_FULL_US ? us : MAX_FULL_US;
+}
+unsigned dock_width(void)
+{
+    return full_us(MV_RAW);
+}
 static int closest(uint32_t w)
 {
     unsigned v = limited((w >> 16) & 4095U), t = w & 65535U;
     if (t < 10U * manual_us(0, v))
         return -1;
-    unsigned lo = 0, hi = 20;
+    unsigned lo = 0, hi = FULL_STEP;
     while (lo < hi) {
         unsigned mid = (lo + hi) >> 1;
         if (t > 5U * (manual_us(mid, v) + manual_us(mid + 1U, v)))
@@ -114,26 +130,27 @@ static int closest(uint32_t w)
 }
 /* A zero detent retains the recorded tenths of a microsecond. Keep the
  * stock V^2 scaling and the native whole-us M levels for nonzero trims.
- * Split the product so t = 20000 with v = 495 cannot overflow 32 bits. */
+ * Split the product so t = 50000 with v = 495 cannot overflow 32 bits. */
 static unsigned cap_tenths(uint32_t w, unsigned now, int trim)
 {
+    unsigned ceiling = full_us(now);
     if (!mounted(w))
-        return RX_CAP_TENTHS;
+        return ceiling * 10U;
     unsigned t = w & 65535U, v = limited((w >> 16) & 4095U);
     unsigned n = (now && now <= 1023U) ? limited(now) : v;
     if (trim && trim >= -9 && trim <= 9) {
         int target = closest(w) + trim;
-        if (target >= 0 && target <= 20) {
+        if (target >= 0 && target <= (int)FULL_STEP) {
             unsigned d = manual_us((unsigned)target, n);
-            return d < RX_CAP ? d * 10U : RX_CAP_TENTHS;
+            return (d < ceiling ? d : ceiling) * 10U;
         }
     }
     unsigned vv = v * v, nn = n * n, whole = (t / 10U) * vv;
-    if (whole >= RX_CAP * nn)
-        return RX_CAP_TENTHS;
+    if (whole >= ceiling * nn)
+        return 10U * ceiling;
     unsigned d = 10U * (whole / nn) +
                  (10U * (whole % nn) + (t % 10U) * vv + nn / 2U) / nn;
-    return d >= RX_CAP_TENTHS ? RX_CAP_TENTHS : (d < 10U ? 10U : d);
+    return d >= ceiling * 10U ? ceiling * 10U : (d < 10U ? 10U : d);
 }
 /* DWT is referenced to the PA0 write. SysTick backs it up and is never
  * rounded down. Both are bounded, even if no radio STOP is received. */
@@ -149,6 +166,7 @@ unsigned radio_width(void)
     S->arm_dock = w;
     S->arm_adc = adc;
     S->arm_tenths = d;
+    S->full_us = (uint16_t)full_us(adc);
     S->arm_count++;
     return (d + 9U) / 10U;
 }
@@ -164,6 +182,7 @@ void film_defaults(void)
     S->arm_dock = 0;
     S->arm_adc = 0;
     S->arm_tenths = 0;
+    S->full_us = 0;
     S->arm_trim = 0;
     S->merit_live = 0;
     S->rx_seen = 0;
@@ -403,7 +422,7 @@ int clean_input(unsigned value, unsigned kind)
         uint32_t w = S->dock;
         int step = closest(w), k = S->trim;
         int next = kind == 2 ? (int)value - 9 : k + (value ? -1 : 1);
-        int bottom = step > 0 ? -step : 0, top = 20 - step;
+        int bottom = step > 0 ? -step : 0, top = (int)FULL_STEP - step;
         if (bottom < -9)
             bottom = -9;
         if (top > 9)
@@ -421,7 +440,7 @@ int clean_input(unsigned value, unsigned kind)
 }
 static char *manual_label(char *p, int step)
 {
-    if (step > 20)
+    if (step > (int)FULL_STEP)
         return str(p, "--");
     if (step < 0)
         return str(p, "<1/128");
@@ -487,12 +506,23 @@ static void line(unsigned i, int x, int y, unsigned face, unsigned ink, const ch
 #define CAPTION 0x080a9800U
 #define SMALL_NUM 0x08090af0U
 #define DOT_RULE 0x080a1e00U
-static void ending(uint32_t w, int x, int y)
+/* Render from the recorded pre-flash ADC. A later recharge, wheel change
+ * or role switch cannot change this shot's ceiling. Keep the event bits. */
+static int at_max_duration(uint32_t w)
+{
+    if (!measured(w))
+        return 0;
+    unsigned adc = (w >> 16) & 4095U;
+    return (w & 65535U) >= 10U * full_us(adc) && closest(w) == (int)FULL_STEP;
+}
+static void ending(uint32_t w, int x, int y, int at_max)
 {
     if (!measured(w))
         return;
     unsigned face = chinese_ui() ? CAPTION : FONT;
-    if ((w >> 28) == 2)
+    if (at_max)
+        line(4, x, y, face, GOLD, UI_TEXT("Max duration", "已达最大闪光时长"));
+    else if ((w >> 28) == 2)
         line(4, x, y, face, GOLD, UI_TEXT("Flash timer cutoff", "灯内超时停止"));
     else if ((w >> 28) == 4)
         line(4, x, y, face, GREEN, UI_TEXT("Power reached", "达到设定功率"));
@@ -524,7 +554,7 @@ static void dock_card(uint32_t w)
     line(3, 239, 92, valid ? NUMERIC : SMALL_NUM, valid ? WHITE : MUTED, b);
     line(5, 160, 73, DOT_RULE, 0x31e8U, "|");
     if (valid)
-        ending(w, 160, 142);
+        ending(w, 160, 142, at_max_duration(w));
     else
         line(4, 160, 141, FONT, MUTED, UI_TEXT("No on-camera shot", "暂无合体记录"));
 }
@@ -548,13 +578,15 @@ static void radio_card(uint32_t w)
         line(1, 157, 14, FONT, WHITE, a);
     }
     if (measured(latest)) {
-        duration(str(b, UI_TEXT("", "时长 ")), latest);
-        line(2, 83, 157, chinese_ui() ? CAPTION : FONT, WHITE, b);
-        ending(latest, 233, 157);
+        int at_max = at_max_duration(latest);
+        int wide = at_max && chinese_ui();
+        duration(str(b, wide ? "" : UI_TEXT("", "时长 ")), latest);
+        line(2, wide ? 68 : 83, 157, chinese_ui() ? CAPTION : FONT, WHITE, b);
+        ending(latest, wide ? 222 : 233, 157, at_max);
     } else {
         unsigned us = cap_tenths(w, MV_RAW, S->trim);
         str(decimal(str(a, UI_TEXT("Limit ", "上限 ")), us), " µs");
-        line(2, 160, 157, FONT, us == RX_CAP_TENTHS ? GOLD : WHITE, a);
+        line(2, 160, 157, FONT, us == 10U * full_us(MV_RAW) ? GOLD : WHITE, a);
     }
 }
 /* Replace only the full-size native TTL readout. Never alter FEC bytes. */
@@ -734,7 +766,7 @@ static void word(uint8_t *p, uint32_t x)
 unsigned film_usb(uint8_t *p, unsigned selector)
 {
     unsigned m = lock();
-#if PEER_N == 0x16U
+#if PEER_N == 0x18U
     (void)selector;
 #else
     if (selector == 0x112U) {

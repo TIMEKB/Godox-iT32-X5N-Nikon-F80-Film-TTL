@@ -1,4 +1,4 @@
-"""FTTL F1.18 square iT32 UI, journal and mounted FTTL reference."""
+"""FTTL F1.20 square iT32 UI, journal and mounted FTTL reference."""
 
 from contextlib import contextmanager
 from functools import lru_cache
@@ -19,7 +19,7 @@ POWER_STATE = 0x2001D210
 STATE = POWER_STATE + 8
 HEAP = STATE + 96
 CONTACT = 0x2001D1D0
-REVISIONS = (0x16, 0x17)
+REVISIONS = (0x18, 0x19)
 L = 0x0800C000
 JOURNAL_FIELDS = (0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x3C, 0x3D)
 HOOKS = [
@@ -40,6 +40,7 @@ HOOKS = [
 
 EXPORTS = (
     "film_usb",
+    "dock_width",
     "film_tick",
     "film_hint_rx",
     "film_choose",
@@ -224,7 +225,7 @@ def context(*, engineering):
 
     def apply_ui(image, *args, **kwargs):
         if kwargs.get("peer_revision") != revision or not kwargs.get("power_display"):
-            raise ValueError("wrong X5 revision or no power display for FTTL F1.18")
+            raise ValueError("wrong X5 revision or no power display for FTTL F1.20")
         # The new body owns every caption. Do not generate a second table
         # of 66 power strings or a stale low-resolution reader.
         kwargs["power_display"] = False
@@ -243,7 +244,7 @@ def _entry(engineering):
     # The USB read trampoline is the first word at APP.
     names = (*EXPORTS, *(name for _, _, name, _ in HOOKS), "draw_fec", *(name for name, _, _ in FEC_INPUTS))
     prefix_size = 4 * len(names)
-    prefix = ".word " + ", ".join(names) + "\n    b.w film_usb\n"
+    prefix = ".word " + ", ".join(names) + "\n    b.w film_usb\n    b.w dock_width\n"
     asm = ASM.replace("@VECTORS@", prefix).replace(".popsection", FEC_THUNK + ".popsection")
     src = f"#define PEER_N {REVISIONS[engineering]}U\n"
     src += '#include "' + str(Path(__file__).resolve().with_name("it32_clean_ui.c")) + '"\n'
@@ -266,7 +267,7 @@ def symbols(image, *, engineering):
     """Offline replay entry points as file offsets. Bind them to these exact bytes."""
     code, lookup = _entry(engineering)
     if image[APP : APP + len(code)] != code:
-        raise ValueError("the linked FTTL F1.18 UI does not match this image")
+        raise ValueError("the linked FTTL F1.20 UI does not match this image")
     return dict(lookup)
 
 

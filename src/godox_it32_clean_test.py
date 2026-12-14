@@ -1,4 +1,4 @@
-"""Rebuild FTTL F1.18 from a square V1.18 original and replay both MCUs.
+"""Rebuild FTTL F1.20 from a square V1.18 original and replay both MCUs.
 No hardware I/O. No lab images or diagnostic logs required.
 """
 
@@ -35,7 +35,7 @@ def expect_bad(function, *args):
 
 def identity(stock, imgs):
     check(len(imgs) == 2 and imgs[0] != imgs[1], "two separate images")
-    for malformed in (0, 1, 9, 9501, 65535, (34 << 10) | 116):
+    for malformed in (0, 1, 9, 42721, 65535, (48 << 10) | 116):
         expect_bad(monitor.rx_plan, malformed)
     expect_bad(monitor.rx_history, bytes(64), 0, [])
     expect_bad(monitor.rx_history, b"RXG4" + bytes(60), 1, [])
@@ -99,8 +99,8 @@ def firmware(image, stock, eng):
     raw = image[0xA0000:0xA8000]
     rev = c.REV[eng]
     v.test_initialization(image, raw)
-    v.test_menu_and_exposure(image, raw, 1000)
-    v.test_shoe_revision(image, raw, stock[0xA0000:0xA8000], 1000, trace=True, probe_revision=rev)
+    v.test_menu_and_exposure(image, raw, radio.NOMINAL)
+    v.test_shoe_revision(image, raw, stock[0xA0000:0xA8000], radio.NOMINAL, trace=True, probe_revision=rev)
     ordinary = {}
     for n, mode in enumerate(("TTL", "M", "Multi")):
         # Compare measured simulated ticks and hardware timer loads, not
@@ -109,7 +109,7 @@ def firmware(image, stock, eng):
         present = v.stock_pulse(image, raw, n)
         check(reference[:2] == present[:2], f"changed stock {mode} timer")
         ordinary[mode] = dict(ticks=present[0], loads=present[1])
-    v.test_meter_path(image, raw, 1000)
+    v.test_meter_path(image, raw, radio.NOMINAL)
     v.test_fttl_normal_sync(image, raw, peer_revision=rev)
     v.test_idle_policy(image, stock, raw, rev)
     v.test_upgrade_handshake(image, raw, rev, boot_rx_fast=True)
@@ -137,7 +137,7 @@ def firmware(image, stock, eng):
         x5_block_checks=32,
         stock_photocell=True,
         unchanged_native_timers=ordinary,
-        valid_and_invalid_c4_peers=[f"BB{r:02X}" for r in range(2, 24) if r != rev],
+        valid_and_invalid_c4_peers=[f"BB{r:02X}" for r in range(2, 26) if r != rev],
         boot_without_valid_c4="no send",
     )
 
@@ -160,7 +160,7 @@ def consistency(image, eng):
         raw = bytes.fromhex(captured["engineering"]["raw_last_pages"]["113"])
         check(
             captured["reference"]["trim_thirds"]
-            == monitor.decode_status(raw, revision=23)["trim_thirds"]
+            == monitor.decode_status(raw, revision=0x19)["trim_thirds"]
             == 2,
             "mixed USB dial settings",
         )
@@ -290,6 +290,14 @@ def readback(image, eng):
     u, link, cpu, usb = radio.fixture(image, eng, wireless=False)
     reader = monitor.Reader(usb, c.PROFILES[eng])
     expect_bad(monitor.Reader, usb, c.PROFILES[not eng])
+
+    class PriorBuild:
+        def ctrl_transfer(self, direction, request, selector, *args, **kwargs):
+            check((direction, request, selector) == (0xC0, 0x51, 0x114), "read before identity")
+            # Same About string and shoe, but the earlier build had no 20 px 停.
+            return reader.tag[:4] + b"\x04" + reader.tag[5:]
+
+    expect_bad(monitor.Reader, PriorBuild(), c.PROFILES[eng])
     expect_bad(reader.ctrl_transfer, 0x40, 0x52, 0x5120, 0, 64)
     expect_bad(reader.page, 0x10C)
     first = reader.snapshot()
@@ -348,7 +356,7 @@ def readback(image, eng):
             expect_bad(reader.screen, name)
             check(not name.exists(), "Photo allowed readback")
     put(cpu, v.BODY_SETTING, 2)
-    check(not v.lamp(cpu, 10, expected_limit=1000)["gate"], "invalid profile reached wired flash")
+    check(not v.lamp(cpu, 10, expected_limit=radio.NOMINAL)["gate"], "invalid profile reached wired flash")
     fault = reader.snapshot()
     check(
         fault["mode"] == "PROFILE ERROR" and "PROFILE ERROR" in fault["inhibits"] and fault["shots"] == 0,
@@ -447,7 +455,7 @@ def all_tests(stock, images, *, progress=print):
     report = dict(
         scope="offline only: native ARM/Thumb instructions and simulated endpoints",
         model="iT32 square + X5 N",
-        release="iT32 FTTL F1.18",
+        release="Godox iT32 Film TTL F1.20",
         factory_sha256=sha256(stock).hexdigest(),
         physical_tests=False,
         read_device=False,
@@ -496,10 +504,13 @@ def all_tests(stock, images, *, progress=print):
         len(captured[0]) == views.FRAME_COUNT and captured[0] == captured[1],
         "LVGL views differ by build profile",
     )
+    zh = {name for name in captured[0] if not name.startswith("en-")}
+    en = {name[3:] for name in captured[0] if name.startswith("en-")}
+    check(zh == en, ("different view coverage by language", sorted(zh ^ en)))
     progress("Cross-profile  wired and wireless cutoff boundaries")
     report["cross_profile"] = radio.cross_profile(images)
     report["same_lvgl_frames"] = {k: sha256(v).hexdigest() for k, v in sorted(captured[0].items())}
-    progress("Native V1.18 vs F1.18  About and unmodified TTL, M and Multi")
+    progress("Native V1.18 vs F1.20  About and unmodified TTL, M and Multi")
     report["factory_comparison"] = views.factory_comparison(stock, images, captured[0])
     return report, captured[0]
 
@@ -521,7 +532,7 @@ def main():
     report["reproducible_builds_per_profile"] = 2
     payload = dump(report)
     if args.output:
-        files = dict(zip(c.NAMES, images, strict=True), **{"F1.18-report.json": payload})
+        files = dict(zip(c.NAMES, images, strict=True), **{"F1.20-report.json": payload})
         if not args.output.is_dir() or any(
             (args.output / n).exists() or (args.output / n).is_symlink() for n in files
         ):

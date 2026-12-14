@@ -1,4 +1,4 @@
-"""Offline verification on the actual FTTL F1.18 Cortex-M0 binary.
+"""Offline verification on the actual FTTL F1.20 Cortex-M0 binary.
 
 The GPIO model emulates the radio pin, not its firmware entry points. Neither
 the old FIFO stub nor the old strobe stub is used. No physical I/O.
@@ -262,7 +262,7 @@ def shoot(c, radio, *, q_high=True):
     put(c, A + 16, Q_PIN if q_high else 0, 4)
     radio.pending |= X_PIN
     sp = c.reg_read(UC_ARM_REG_SP)
-    run(c, X + 0xF10, count=180000)
+    run(c, X + 0xF10, count=650000)
     check(c.reg_read(UC_ARM_REG_SP) == sp, "X IRQ stack")
     check(tuple(val(c, EXTI + off) for off in (0, 8, 12)) == original, "EXTI not restored")
     check(not radio.pending, "unacknowledged pending inputs")
@@ -424,6 +424,41 @@ def adc_guards(raw, sym, layout):
     print("PASS: 16 ADC guards, three latched hardware faults and ADC debounce")
 
 
+def full_power_radio(raw, sym, layout):
+    """Inject STOP around both the previous and current poll boundaries.
+
+    These are executed X5 poll counts, deliberately not camera times. The
+    reference is the E1/E2 sequence captured at the emulated radio pins.
+    """
+    cases = 0
+    for source in ("latch", "level"):
+        for arrival in (3600, 3601, 18000, 29999, 30000, 30001):
+            c = shoe(raw)
+            config(c, layout)
+            radio = Radio(c, layout)
+            polls = 0
+            def sample(cpu, pc, size, context):
+                nonlocal polls
+                polls += 1
+                if polls == arrival:
+                    if source == "level":
+                        put(cpu, A + 16, 0, 4)
+                    else:
+                        check(val(cpu, EXTI + 12) & Q_PIN, "PA6 latch not armed")
+                        radio.pending |= Q_PIN
+            pc = X + clean.SLOT + sym["split_poll_q"]
+            c.hook_add(UC_HOOK_CODE, sample, begin=pc, end=pc)
+            shoot(c, radio)
+            radio.check_end()
+            expected = [packet(0xE1, 1)]
+            if arrival <= 30_000:
+                expected.append(packet(0xE2, 1))
+            check(polls == min(30_000, arrival) and radio.committed == expected,
+                  ("RF STOP window", source, arrival, polls, radio.committed))
+            cases += 1
+    return cases
+
+
 def active_stop(raw, layout, engineering):
     for case in (
         "fresh",
@@ -477,13 +512,13 @@ def active_stop(raw, layout, engineering):
         c.hook_add(UC_HOOK_MEM_WRITE, ack, begin=EXTI + 20, end=EXTI + 20)
         c.hook_add(UC_HOOK_MEM_READ, pins, begin=A + 16, end=A + 16)
         c.hook_add(UC_HOOK_MEM_WRITE, output, begin=B + 24, end=B + 40)
-        run(c, X + 0xF10, count=150000)
-        end = 5000 if case in ("stale", "software", "routed") else 11
+        run(c, X + 0xF10, count=650000)
+        end = 20_000 if case in ("stale", "software", "routed") else 11
         expected = [] if case == "bad" else [(0, 0), (1, end)]
         check(edges == expected, f"active latch {case}: {edges} != {expected}")
         # The engineering build deliberately retains the masked latch during
         # late observation. The valid STOP and invalidation paths restore it.
-        if not engineering or end != 5000:
+        if not engineering or end != 20_000:
             check(val(c, EXTI + 12) == falling, "falling trigger not restored " + case)
         check(val(c, EXTI + 8) == 1 << 15 and not val(c, EXTI) & 64, "unrelated EXTI state")
     print(
@@ -672,6 +707,7 @@ def verify(image, *, engineering, parent=None):
     battery_cycles(raw, sym, photo=True, layout=layout)
     adc_guards(raw, sym, layout)
     radio_tests(raw, sym, layout)
+    full_radio = full_power_radio(raw, sym, layout)
     active_stop(raw, layout, engineering)
     with patch.object(split, "SPLIT_STATE", layout.split):
         modes = {}
@@ -684,13 +720,14 @@ def verify(image, *, engineering, parent=None):
     radio_pair(body, sym, layout, engineering)
     verify_body.test_shoe_interlocks(body, raw, split_routing=True)
     if engineering:
-        limit = verify_body.FILM_LIMIT_1MS_US
-        verify_body.test_latched_stop(body, raw, stock, limit, long_stop=True, active_latch=True)
+        limit = 3500
+        verify_body.test_latched_stop(body, raw, stock, limit, long_stop=True, active_latch=True, active_polls=20_000)
         verify_body.test_trace_bridge(body, raw, limit)
         verify_body.test_trace_retry(body, raw)
-        verify_body.test_late_stop(body, raw, limit, stable=True, latch=True, long_stop=True)
+        verify_body.test_late_stop(body, raw, limit, stable=True, latch=True, long_stop=True, active_polls=20_000)
     return {
         "revision": clean.REVISION[engineering],
+        "rf_stop_poll_boundary_cases": full_radio,
         "sha256": sha(raw),
         "free_flash": SIZE - clean.SLOT - sym["photo_end"],
         "heap": R + 0x810 - layout.heap,

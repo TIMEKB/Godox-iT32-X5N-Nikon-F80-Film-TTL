@@ -1,4 +1,4 @@
-"""Shared V1.18 helper for FTTL F1.18. Historical entry points omitted."""
+"""Shared V1.18 helper for FTTL F1.20. Historical entry points omitted."""
 
 
 
@@ -19,7 +19,7 @@ def decode_power(word):
     if not word:
         return None
     reason, adc, t = word >> 28, (word >> 16) & 0xfff, word & 0xffff
-    if reason not in EVENT or not 0 < adc <= 1023 or not 0 < t <= 20000:
+    if reason not in EVENT or not 0 < adc <= 1023 or not 0 < t <= 50000:
         return {"text": "FTTL --", "valid": False}
     mark, kind = EVENT[reason]
     v = min(495, adc)

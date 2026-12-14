@@ -1,4 +1,4 @@
-"""Shared F1.18 FTTL-only Unicorn fixtures. No live device access."""
+"""Shared F1.20 FTTL-only Unicorn fixtures. No live device access."""
 
 from contextlib import contextmanager
 from unittest.mock import patch

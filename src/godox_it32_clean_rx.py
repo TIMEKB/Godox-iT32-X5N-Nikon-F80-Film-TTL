@@ -65,7 +65,13 @@ radio_wait:
     ite eq
     moveq r3,#56
     movne r3,#168
-    movw r0,#950
+    @ state + 94 is the frozen native full-power budget in whole us.
+    ldr r0,=0x2001d276
+    ldrh r0,[r0]
+    movw r1,#4272
+    cmp r0,r1
+    it hi
+    movhi r0,r1
     mul r11,r3,r0
     ldr r1,=0x2001d228    @ frozen target in tenths, independent of the dial
     ldrh r1,[r1]
@@ -298,7 +304,7 @@ receive_allowed:
 
 
 def source(rev):
-    if rev not in (0x16, 0x17):
+    if rev not in (0x18, 0x19):
         raise ValueError("Clean peer required")
     prefix, tail = base.ASSEMBLY.split("wait_gate:\n")
     # Keep the +0xC RX trampoline and the +0xEC time-ceiling hook stable.
@@ -310,7 +316,7 @@ def source(rev):
     prefix = replace_once(prefix, f"    cmp r2, #{base.PAIRED_X5_REVISION}\n", f"    cmp r2, #{rev}\n")
     prefix = prefix.replace(f"{base.RX_STATE:#x}", f"{STATE:#x}")
     # Literal pools need to stay close to the fixed narrow instructions.
-    engineering = rev == 0x17
+    engineering = rev == 0x19
     return (
         f".equ RX_STATE,{STATE:#x}\n.equ CLEAN_PEER,{rev * 256 + 1:#x}\n"
         f".equ ENGINEERING,{int(engineering)}\n.equ METER_BASE,0x2001fc00\n"

@@ -240,7 +240,7 @@ static bool x5_boot_awaiting_old_shoe(void)
     /* Keep the inter-version window symmetric for Clean photo and engineering.
      * Zero means identification is still pending. A real C4 stays mandatory. */
     return (brand == 0U || brand == 2U) &&
-           (revision == 0U || (revision >= 2U && revision <= 0x17U &&
+           (revision == 0U || (revision >= 2U && revision <= 0x19U &&
                                 revision != IT32_FILM_SPLIT_MODE));
 #elif defined(IT32_FILM_SPLIT_MODE)
     /* First-time installs may still run factory BB04. The older diagnostic

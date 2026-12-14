@@ -1,4 +1,4 @@
-"""Shared V1.18 helper for FTTL F1.18. Historical entry points omitted."""
+"""Shared V1.18 helper for FTTL F1.20. Historical entry points omitted."""
 from godox_it32_llvm import llvm_directory
 
 import struct

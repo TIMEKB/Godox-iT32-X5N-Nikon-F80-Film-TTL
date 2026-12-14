@@ -1,4 +1,4 @@
-"""Shared V1.18 helper for FTTL F1.18. Historical entry points omitted."""
+"""Shared V1.18 helper for FTTL F1.20. Historical entry points omitted."""
 
 
 from struct import pack, unpack, unpack_from
@@ -186,7 +186,8 @@ def test_menu_and_exposure(body, shoe, film_limit):
         edges = sync_edge(u, link, 10, None, True, True, sample_pc=SHOE_POLL_GPIO)
         expected_edges = [(0, 0), (1, 10 if mode == 0 else 0)]
         check(edges == expected_edges, "unexpected shoe pulse in inhibited lamp test")
-        pulse = lamp(v, 10, expected_limit=film_limit)
+        budget = 3500 * 495**2 // 450**2 if film_limit == 3500 and voltage == 450 else film_limit
+        pulse = lamp(v, 10, expected_limit=budget)
         check(
             pulse["ticks"] == ticks
             and bool(pulse["gate"]) == bool(ticks)
@@ -545,8 +546,14 @@ def test_trace_retry(body, shoe):
 
     print("PASS: clean E8 needs one pass, all ACKs hidden or one CRC failure needs two")
 
-def test_late_stop(body, shoe, film_limit, *, stable=False, latch=False, long_stop=False):
+def test_late_stop(body, shoe, film_limit, *, stable=False, latch=False, long_stop=False, active_polls=5000):
     from godox_x5n_trace import TRACE_RAM
+
+    # Virtual 2 probes/us for legacy, 4 probes/us for the faster stress model.
+    # A count-to-time mapping here is only the explicit test clock.
+    probes = 4 if active_polls == 20_000 else 2
+    wire_end = active_polls // probes
+    check(wire_end > film_limit, "X5 poll window shorter than the reference pulse")
 
     # Emulate TIM17 CNT at 1 MHz, independent of the active PB7 poll counter.
     timer = 0x40014800
@@ -590,7 +597,7 @@ def test_late_stop(body, shoe, film_limit, *, stable=False, latch=False, long_st
             nonlocal elapsed, iterations
             if cpu.reg_read(UC_ARM_REG_PC) == SHOE_POLL_GPIO:
                 iterations += 1
-                elapsed = iterations // 2
+                elapsed = iterations // probes
                 if latched_during_pulse and elapsed >= 100:
                     put(cpu, pending, 64, 4)
             q_high = stop_at is None or elapsed < stop_at
@@ -697,24 +704,27 @@ def test_late_stop(body, shoe, film_limit, *, stable=False, latch=False, long_st
         return u, link, trace
 
     run_case(120, None, 2, 120)
-    run_case(600, None, 2, 600)  # After the body limit, before X5 releases PB7.
+    run_case(600, None, 2, 600)
     run_case(400, 400, 3, 400)  # Q and X release first observed in the same read.
     run_case(0, None, 0, None)  # Q was low before the active branch.
     run_case(120, None, 2, 120, clock=24_000_000)
     run_case(120, None, 8, 120, clock=6_000_000)
-    run_case(None, 8_000, 6, 2_500, finish_at=2_000_000 if long_stop else 20_000)
+    run_case(None, 8_000, 6, wire_end, finish_at=2_000_000 if long_stop else 20_000)
     if long_stop:
         run_case(462, None, 2, 462)
-        run_case(None, 8_000, 10, 2_500, finish_at=1_500_000, latched=True)
-        run_case(1_500_000, 8_000, 5, 2_500, finish_at=1_500_000)
+        if active_polls == 20_000:
+            for edge in (1001, 2800, 3499, 3500, 3501, 4272, wire_end - 1):
+                run_case(edge, None, 2, edge)
+        run_case(None, 8_000, 10, wire_end, finish_at=1_500_000, latched=True)
+        run_case(1_500_000, 8_000, 5, wire_end, finish_at=1_500_000)
     if not latch:
-        run_case(None, 8_000, 6, 2_500, finish_at=20_000, latched_during_pulse=True)
+        run_case(None, 8_000, 6, wire_end, finish_at=20_000, latched_during_pulse=True)
     run_case(850, 400, 5, 400, finish_at=870)
-    run_case(None, None, 9, 2_500, finish_at=3_010, latched=True)
+    run_case(None, None, 9, wire_end, finish_at=wire_end + 510, latched=True)
     run_case(None, 400, 10, 400, finish_at=870, latched=True)
     if stable:
-        run_case(4_000, None, 7, 2_500, finish_at=68_000)
-    u, link, trace = run_case(3_000, None, 4, 2_500, finish_at=3_020)
+        run_case(wire_end + 1500, None, 7, wire_end, finish_at=68_000)
+    u, link, trace = run_case(wire_end + 500, None, 4, wire_end, finish_at=wire_end + 520)
 
     check(trace[16] == 13, "late Q retroactively changed X5 release cause")
     put(u, A + 16, 0, 4)
@@ -729,8 +739,14 @@ def test_late_stop(body, shoe, film_limit, *, stable=False, latch=False, long_st
     if stable:
         print("PASS: startup UG does not set UIF, real TIM17 overflow reports reason 3")
 
-def test_latched_stop(body, shoe, stock_shoe, film_limit, *, long_stop=False, active_latch=False):
+def test_latched_stop(body, shoe, stock_shoe, film_limit, *, long_stop=False, active_latch=False, active_polls=5000):
     from godox_x5n_trace import TRACE_RAM
+
+    # Virtual 2 probes/us for legacy, 4 probes/us for the faster stress model.
+    # A count-to-time mapping here is only the explicit test clock.
+    probes = 4 if active_polls == 20_000 else 2
+    wire_end = active_polls // probes
+    check(wire_end > film_limit, "X5 poll window shorter than the reference pulse")
 
     exti = 0x40010400
     route = 0x4001000C
@@ -764,13 +780,13 @@ def test_latched_stop(body, shoe, stock_shoe, film_limit, *, long_stop=False, ac
             nonlocal elapsed, polls, exti_pending, during_edge_latched
             if cpu.reg_read(UC_ARM_REG_PC) == SHOE_POLL_GPIO:
                 polls += 1
-                elapsed = polls // 2
+                elapsed = polls // probes
                 if during and elapsed == 100 and not during_edge_latched:
                     during_edge_latched = True
                     if word(cpu, falling, 4) & q_pin:
                         exti_pending |= q_pin
             # Preserve a GPIOA bit unrelated to Q and X in the raw snapshots.
-            put(cpu, addr, q_pin | (x_pin if shared and elapsed > 2_500 else 0) | 2, 4)
+            put(cpu, addr, q_pin | (x_pin if shared and elapsed > wire_end else 0) | 2, 4)
 
         def pending_read(cpu, access, addr, size, val, ctx):
             put(cpu, addr, exti_pending, 4)
@@ -797,11 +813,11 @@ def test_latched_stop(body, shoe, stock_shoe, film_limit, *, long_stop=False, ac
         if during:
             # BB15 Clean releases PB7 as soon as the active loop sees PR6.
             # Earlier versions recorded it only on exit from the full wait.
-            expected = 100 if active_latch else 2_500
+            expected = 100 if active_latch else wire_end
             check(trace[18] == 0x9C, "sub-poll PA6 edge was not recorded")
             check(
                 unpack_from("<H", trace, 20)[0] == expected
-                and link.pb7 == [0, 1] and polls == expected * 2,
+                and link.pb7 == [0, 1] and polls == expected * probes,
                 "latched edge released PB7 at the wrong sample",
             )
             check(
@@ -821,21 +837,21 @@ def test_latched_stop(body, shoe, stock_shoe, film_limit, *, long_stop=False, ac
         check(not word(u, exti, 4) & q_pin, "diagnostic unmasked the PA6 IRQ")
         check(link.pb7 == [0, 1], "latch modified the active PB7 route")
         check(
-            unpack_from("<H", trace, 26)[0] == 2_500
-            and lamp(v, 2_500, expected_limit=film_limit)["ticks"] == film_limit,
+            unpack_from("<H", trace, 26)[0] == wire_end
+            and lamp(v, wire_end, expected_limit=film_limit)["ticks"] == film_limit,
             "diagnostic increased the lamp limit or changed PB7 duration",
         )
 
         w1c_writes.clear()
         u.hook_add(UC_HOOK_MEM_WRITE, port_write, begin=A, end=B + 0x28)
-        elapsed = 3_000
+        elapsed = wire_end + 500
         run(u, X + 0x5768, X + 0x576E)
         # A short falling/rising pulse occurs between TIM14 samples. Only the
         # trigger/latch models its presence: the next GPIO read is still high.
         if not stale and word(u, falling, 4) & q_pin:
             exti_pending |= q_pin
         exti_pending |= other_pin
-        elapsed = 3_065
+        elapsed = wire_end + 565
         if detach:
             put(u, B + 16, 1 << 8, 4)
         if remapped:
@@ -862,7 +878,7 @@ def test_latched_stop(body, shoe, stock_shoe, film_limit, *, long_stop=False, ac
             else 10 if shared else 9
         )
         check(trace[18] >> 4 == state, "wrong PA6 latch-only outcome")
-        check(timing == (3_065 if state in (9, 10) else 0xFFFF), "wrong PA6 latch upper bound")
+        check(timing == (wire_end + 565 if state in (9, 10) else 0xFFFF), "wrong PA6 latch upper bound")
         check(bool(trace[18] & 8) == shared, "wrong shared IRQ latch marker")
         if state in (9, 10):
             terminal_pins, = unpack_from("<H", trace, 10)
@@ -1071,7 +1087,7 @@ def test_fttl_normal_sync(body, shoe, *, peer_revision=FTTL_CAMERA_DETECT_REVISI
     prepare_exposure(v, 0, 495)
     check(sync_edge(u, link, 10, None, True, True, sample_pc=SHOE_POLL_GPIO) == [(0, 0), (1, 10)],
           "mounted sync after H suppression")
-    check(lamp(v, 10, expected_limit=FILM_LIMIT_1MS_US)["ticks"] == 10,
+    check(lamp(v, 10, expected_limit=3500 if peer_revision in (0x18,0x19) else FILM_LIMIT_1MS_US)["ticks"] == 10,
           "mounted STOP after H suppression")
     put(v, QUICK_OBJECTS + 0x94, tile + 0x40, 4)
     click()
@@ -1160,7 +1176,7 @@ def test_upgrade_handshake(body, shoe, probe_revision, *, boot_rx_fast=False):
         return result, ack
 
     check(usb_test_setup(v, body, 0, 9, 1), "USB configuration for upgrade trace")
-    if probe_revision == 0x16:
+    if probe_revision in (0x16,0x18):
         check(not usb_test_setup(v, body, 0xC0, 0x51, 0x100, length=64),
               "photo exposed extended upgrade trace")
     else:
@@ -1219,7 +1235,7 @@ def test_upgrade_handshake(body, shoe, probe_revision, *, boot_rx_fast=False):
             TRACE_WAKE_REVISION, TRACE_CONTACT_REVISION, TRACE_SPLIT_FTTL_REVISION,
             WIRELESS_FTTL_REVISION, FTTL_CAMERA_DETECT_REVISION, FTTL_SPLIT_MODE_REVISION,
         )
-        run_marker = 0x80 if probe_revision in contact_revisions + (0x16,0x17) else 0xC0
+        run_marker = 0x80 if probe_revision in contact_revisions + (0x16,0x17,0x18,0x19) else 0xC0
         for phase, marker in ((1, 0), (2, 0), (3, run_marker)):
             put(marker_body, boot_phase, phase)
             actual = status_poll(marker_shoe, marker_link)[3] & 0xC0
@@ -1422,9 +1438,9 @@ def test_extended_upgrade_window(body, probe_revision, *, cold_send=True):
 
     upgradeable = version_frame(probe_revision - 1)
     current = version_frame(probe_revision)
-    clean_profile=probe_revision in (0x16,0x17)
+    clean_profile=probe_revision in (0x16,0x17,0x18,0x19)
     if probe_revision == FTTL_SPLIT_MODE_REVISION or clean_profile:
-        last_supported=0x17 if clean_profile else probe_revision
+        last_supported=0x19 if probe_revision in (0x18,0x19) else 0x17 if clean_profile else probe_revision
         for revision in range(2, last_supported+1):
             if revision==probe_revision:continue
             exercise({120: version_frame(revision), 180: bytes.fromhex("c4 02 c7")}, 180,
@@ -1451,7 +1467,7 @@ def test_idle_policy(body, stock, shoe, revision):
     """Run the real LCD tail, automatic standby and the first post-idle exposure."""
     from unicorn.arm_const import UC_ARM_REG_SP
     from godox_x5n_wake_trace import WAKE_RAM
-    photo = revision == 0x16
+    photo = revision in (0x16,0x18)
     if photo:
         from godox_x5n_clean import LAYOUT
         WAKE_RAM = LAYOUT[False].store
@@ -1495,7 +1511,7 @@ def test_idle_policy(body, stock, shoe, revision):
     cases = [(m, w, 1, 1, 2, revision) for m in (0, 1, 2, 3, 16) for w in (0, 1, 2, 3, 4)]
     cases += [(0, w, p, c, b, r) for w in (0, 4) for p, c, b, r in (
         (0,1,2,revision), (1,0,2,revision), (1,1,1,revision), (1,1,2,revision-1))]
-    clean = revision in (0x16,0x17)
+    clean = revision in (0x16,0x17,0x18,0x19)
     if clean:
         cases += [(0, w, 1, c, 0, r) for w in (0,4) for c,r in (
             (1,revision),(0,revision),(1,revision-1))]
@@ -1542,7 +1558,7 @@ def test_idle_policy(body, stock, shoe, revision):
             check(reply[2] & 128 and reply[3] & 128, "lost status after idle")
             edges = sync_edge(u, c, 10, None, True, True, sample_pc=SHOE_POLL_GPIO)
             check(edges == [(0, 0), (1, 10)], "first X failed after idle")
-            check(lamp(v, 10, expected_limit=1000)["ticks"] == 10, "first STOP failed after idle")
+            check(lamp(v, 10, expected_limit=3500 if revision in (0x18,0x19) else 1000)["ticks"] == 10, "first STOP failed after idle")
         # The stock power-off path, low supply code and already-pending deep
         # sleep request must remain reachable even with the FTTL flag set.
         put(v, R + 0xAB2, 1)

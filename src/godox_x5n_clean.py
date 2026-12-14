@@ -12,7 +12,16 @@ from godox_x5n_q_probe import replace_probe_site as change
 
 SLOT = 0x7300
 BASE = SLOT - HEAD
-REVISION = {False: 0x16, True: 0x17}
+REVISION = {False: 0x18, True: 0x19}
+
+# Independent finite guards for X5 sampling, not the lamp's exposure timer.
+# Minimum non-exit paths on this 48 MHz (max) Cortex-M0 are 11 and 8
+# instructions respectively, even with the PA6 latch unavailable. Thus the
+# bounds leave >=4583/5000 us for the 4272 us maximum ready gate plus start.
+# Real peripheral reads/branches add latency. Keep the first sample, latch,
+# PA6 low, wired X-up and physical detach exits unchanged.
+WIRE_POLLS = 20_000
+RADIO_POLLS = 30_000
 
 
 @dataclass(frozen=True)
@@ -793,6 +802,9 @@ timer_live:
     full = header + "".join("\n" + g + "\n.ltorg\n" for g in groups) + "photo_end:\n"
     # These legacy fragments use the original address literals directly.
     full = full.replace("=0x20000738", "=SPLIT").replace("=0x20000700", "=STORE")
+    full = change(full, "ldr r1, =5000" if engineering else "ldr r1,=5000",
+                  f"ldr r1, ={WIRE_POLLS}")
+    full = change(full, "ldr r2, =3600", f"ldr r2, ={RADIO_POLLS}")
     sym = {k: v - HEAD for k, v in assemble(full).items() if v <= 0x10000}
     photo.sym = sym
     if sym["photo_end"] > 0xD00:

@@ -1,1 +1,1 @@
-"""FTTL F1.18 build and offline verification."""
+"""FTTL F1.20 build and offline verification."""

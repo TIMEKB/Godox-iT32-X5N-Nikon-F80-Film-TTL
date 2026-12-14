@@ -1,4 +1,4 @@
-"""F1.18 square-body telemetry profiles. This module builds bytes in memory only."""
+"""F1.20 square-body telemetry profiles. This module builds bytes in memory only."""
 
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -12,8 +12,8 @@ from godox_it32_llvm import compile_hal
 from godox_it32_split_fttl_body import split_start_telemetry
 from godox_it32_clean_rx import END as APP, closure_vector, start_offset
 
-PHOTO = 0x16
-ENGINEERING = 0x17
+PHOTO = 0x18
+ENGINEERING = 0x19
 CONTACT_BASE = 0x2001D1D0
 SKIP_ADDRESS = CONTACT_BASE + 29
 RESUME_BASE = CONTACT_BASE - 16
@@ -204,10 +204,12 @@ classify_low:
     bne hard_cap
     ldr r2, =0x2001d228
     ldrh r2, [r2]
-    subs r2, #1
-    movw r3, #9498
+    ldr r3, =0x2001d276
+    ldrh r3, [r3]
+    movs r1, #10
+    muls r3, r1
     cmp r2, r3
-    bhi hard_cap
+    bhs hard_cap
     movs r0, #4
     b report_end
 hard_cap:

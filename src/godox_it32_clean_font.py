@@ -14,15 +14,19 @@ CAPTION = 0x9D800
 LARGE = 0x9EA00
 EXTRA = 0x97500
 CAPTION_EXTRA = 0x9AB80
+CAPTION_MAX = 0x95900  # free space after the idle icon, before the divider
+WARNING = 0x95C40  # 20 px fallback for the native FTTL off message
 SIZES = (
     (20, 500, "<µ→上下件体使准分功合同吸固基将已常异录拉择无时普暂查检次步率用线记请选通速闭限高"),
     (22, 590, "sµ上停光内功发时机次止灯率相触超长闪"),
     (42, 675, "+./0123456789<Me"),
     (42, 675, "irt功德"),
     (22, 590, "到定设达"),
+    (22, 590, "大已最"),
+    (20, 500, "停"),
 )
 TABLE = Path(__file__).with_name("it32_clean_glyphs.txt")
-DIGEST = "166168a8c3612d4222a599f385514bd0f5612c1c3d313b5201abd2130e718015"
+DIGEST = "78f6bdbabcd8c3a8bafea1d1068fef2a76a0db3eb305867d5dced32b71588c31"
 PARENT = "f90dc2975be56ee172ab57262a70b592786fd4b971982369cd255513a3dda7fa"
 
 
@@ -30,7 +34,10 @@ def rasterize(fontfile):
     """Optional regeneration only. Pillow 13.0.0 with FreeType 2.14.3, weights in SIZES."""
     from PIL import ImageFont
 
-    if sha256(Path(fontfile).read_bytes()).hexdigest() != PARENT:
+    # Both Noto SC font files reproduced all 86 original glyphs byte for byte.
+    if sha256(Path(fontfile).read_bytes()).hexdigest() not in (
+        PARENT, "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+    ):
         raise ValueError("expected NotoSansSC-VariableFont_wght.ttf")
     rows = []
     for size, weight, chars in SIZES:
@@ -108,11 +115,13 @@ def apply(out):
         raise ValueError("wrong V1.18 font face")
     replace_at(out, stock - ORIGIN + 20, b"\0" * 4, pack("<I", ORIGIN + SLOT))
     windows = (
-        (SLOT, CAPTION, 0),
+        (SLOT, CAPTION, ORIGIN + WARNING),
         (CAPTION, LARGE, ORIGIN + CAPTION_EXTRA),
         (LARGE, 0xA0000, ORIGIN + EXTRA),
         (EXTRA, 0x98000, 0),
-        (CAPTION_EXTRA, 0x9B000, stock),
+        (CAPTION_EXTRA, 0x9B000, ORIGIN + CAPTION_MAX),
+        (CAPTION_MAX, WARNING, stock),
+        (WARNING, 0x95E00, 0),
     )
     for (size, _, chars), (at, end, fallback) in zip(SIZES, windows, strict=True):
         payload = _lvgl(ORIGIN + at, size, chars, values, fallback=fallback)
@@ -120,7 +129,7 @@ def apply(out):
             raise ValueError(f"Font slot at {at:#x} short by {at + len(payload) - end} bytes")
         replace_at(out, at, b"\xff" * len(payload), payload)
     for at, blob, end in [
-        (0x94600, _fish(False), 0x95E00),
+        (0x94600, _fish(False), CAPTION_MAX),
         (0x96200, _fish(True), EXTRA),
         (0x95E00, _lvgl(ORIGIN + 0x95E00, 72, "|", {(72, "|"): (2, 70, 0, -1, "ff" * 70)}), 0x96000),
     ]:

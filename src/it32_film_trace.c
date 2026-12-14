@@ -911,7 +911,7 @@ uint32_t it32_film_trace_read(uint8_t *out, uint16_t selector)
 #ifdef IT32_FILM_ISOLATE_E8
     if (selector == 0x114U) {
 #ifdef IT32_CLEAN_PROFILE
-        const uint8_t tag[8] = {'F','1','1','8',4U,IT32_FILM_CONTACT_TEST,IT32_CLEAN_PROFILE,0U};
+        const uint8_t tag[8] = {'F','1','2','0',5U,IT32_FILM_CONTACT_TEST,IT32_CLEAN_PROFILE,0U};
 #else
         /* Identify the guarded body separately from the unchanged shoe. */
         const uint8_t tag[8] = {'G','R','D','2',1U,IT32_FILM_CONTACT_TEST,0U,0U};

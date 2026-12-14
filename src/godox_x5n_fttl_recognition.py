@@ -1,4 +1,4 @@
-"""Shared V1.18 helper for FTTL F1.18. Historical entry points omitted."""
+"""Shared V1.18 helper for FTTL F1.20. Historical entry points omitted."""
 from godox_x5n_q_probe import replace_probe_site
 
 from godox_x5n_split_fttl import SPLIT_STATE, SPLIT_STOP

@@ -1,4 +1,4 @@
-"""FTTL F1.18, actual ARM gate and radio bit sequences, no hardware access.
+"""FTTL F1.20, actual ARM gate and radio bit sequences, no hardware access.
 
 The emulated peripheral clocks are deliberately synthetic. No camera, optical
 energy, RF propagation or calibrated oscillator measurements are claimed.
@@ -23,6 +23,13 @@ PA = 0x40020018
 PC = 0x40020818
 IRQ = 0x40013C14
 TICK = 168
+NOMINAL = 3500
+MAX_READY = 4272
+
+
+def full_limit(adc):
+    """Independent expectation from stock 1/1 at the native ready threshold."""
+    return 3500 * 495**2 // adc**2 if 448 <= adc < 495 else 3500
 
 
 def mounted(tenths, adc=495, cause=1):
@@ -31,10 +38,10 @@ def mounted(tenths, adc=495, cause=1):
 
 def limit(w, adc):
     if not w or w == 0xFFFFFFFF:
-        return 950
+        return full_limit(adc)
     v = min(495, w >> 16 & 4095)
     n = min(adc, 495) if 0 < adc <= 1023 else v
-    tenths = min(9500, max(10, ((w & 65535) * v * v + n * n // 2) // (n * n)))
+    tenths = min(10 * full_limit(adc), max(10, ((w & 65535) * v * v + n * n // 2) // (n * n)))
     return tenths / 10 if tenths % 10 else tenths // 10
 
 
@@ -43,8 +50,8 @@ def reload_us(goal):
     return (round(goal * 10) + 9) // 10
 
 
-def timed_cause(goal):
-    return "reference_cap" if goal < 950 else "timer_limit"
+def timed_cause(goal, adc=495):
+    return "reference_cap" if goal < full_limit(adc) else "timer_limit"
 
 
 DEFAULT_ANCHOR = mounted(1250)
@@ -75,7 +82,7 @@ def radio_input(c, data):
     c.reg_write(UC_ARM_REG_R4, t.WIRELESS_MODE)
     c.reg_write(UC_ARM_REG_R6, R + 0x863)
     c.reg_write(UC_ARM_REG_R8, R + 0xA4)
-    run(c, L + 0x16F54, L + 0x17072, count=900000)
+    run(c, L + 0x16F54, L + 0x17072, count=4000000)
 
 
 class Radio:
@@ -96,7 +103,7 @@ class Radio:
         half=24,
         force=None,
         force_dwt=None,
-        force_goal=950,
+        force_goal=NOMINAL,
         stuck=False,
         prebusy=False,
         sfd=False,
@@ -201,7 +208,7 @@ class Radio:
                 self.set_clock(c, self.tail + self.post)
         elif addr == CSR:
             self.reads += 1
-            check(self.reads <= 2500 + 950 * self.mhz // self.poll, "no bounded gate exit")
+            check(self.reads <= 2500 + MAX_READY * self.mhz // self.poll, "no bounded gate exit")
             self.elapsed += self.half if self.serial else self.poll
             if self.serial:
                 self.queries += 1
@@ -283,7 +290,7 @@ def case(
             ("truncated STOP", board.frames),
         )
     p = bytes(usb.ctrl_transfer(0xC0, 0x51, 0x113, 0, 64, timeout=1200))
-    status = decode_status(p, revision=0x16 + engineering)
+    status = decode_status(p, revision=0x18 + engineering)
     plan = status["last_rx_arm"]
     check(
         plan
@@ -298,7 +305,7 @@ def case(
         "RX rewrote reference",
     )
     actual = power.read_power(usb)["last_fttl"]
-    end = (timed_cause(cap) if board.elapsed < 950 * TICK else "timer_limit") if timed else "radio_stop"
+    end = (timed_cause(cap, voltage) if board.elapsed < full_limit(voltage) * TICK else "timer_limit") if timed else "radio_stop"
     check(
         actual and actual["cause"] == end and abs(actual["gate_us"] - board.elapsed / TICK) < 0.11,
         ("incorrect USB", actual, board.elapsed, board.frames, board.queries),
@@ -315,20 +322,23 @@ def case(
     )
 
 
-def wired(image, engineering, stop, *, fec=0, anchor=0, capture=False):
-    u, link, c, usb = fixture(image, engineering, anchor=anchor, fec=fec, wireless=False)
-    cap = 1000
+def wired(image, engineering, stop, *, fec=0, anchor=0, capture=False, voltage=507, mhz=TICK):
+    u, link, c, usb = fixture(image, engineering, anchor=anchor, fec=fec, wireless=False, voltage=voltage)
+    check(mhz in (168, 56), "unsupported test clock")
+    put(c, R + 0xBB, int(mhz == 56))
+    put(c, R + 0xBD8, mhz * 1_000_000, 4)
+    cap = full_limit(voltage)
     end = min(cap, stop or cap)
 
     def clock(cpu, access, addr, size, value, data):
         if value == 0x10000:
-            put(cpu, DWT, 1000 + end * TICK, 4)
+            put(cpu, DWT, 1000 + end * mhz, 4)
 
     handle = c.hook_add(UC_HOOK_MEM_WRITE, clock, begin=PA, end=PA)
     edges = v.sync_edge(u, link, stop, None, True, True, sample_pc=v.SHOE_POLL_GPIO)
-    check(edges[0] == (0, 0) and edges[-1] == (1, stop or 5000), ("PB7", edges))
+    check(edges[0] == (0, 0) and edges[-1] == (1, stop or 20_000), ("PB7", edges))
     result = v.lamp(c, edges[-1][1], expected_limit=cap)
-    check(result["ticks"] == end and result["timer"] == [cap * TICK], ("wired gate", result))
+    check(result["ticks"] == end and result["timer"] == [cap * mhz], ("wired gate", result))
     reading = power.read_power(usb)
     actual = reading["last_fttl"]
     check(
@@ -339,7 +349,7 @@ def wired(image, engineering, stop, *, fec=0, anchor=0, capture=False):
     )
     check((reading["last_dock_release"] == actual) == (end < cap), ("false dock reference", reading))
     p = bytes(usb.ctrl_transfer(0xC0, 0x51, 0x113, 0, 64, timeout=1200))
-    status = decode_status(p, revision=0x16 + engineering)
+    status = decode_status(p, revision=0x18 + engineering)
     check(
         status["last_mounted"] == actual
         and status["last_live"] == actual
@@ -353,6 +363,23 @@ def wired(image, engineering, stop, *, fec=0, anchor=0, capture=False):
     return end
 
 
+def full_power_paths(image, engineering):
+    """Independent normal M 1/1 oracle, short STOP, RF, and fallback at both clocks."""
+    rows = []
+    for adc in (448, 449, 450, 460, 475, 490, 494, 495, 504, 509):
+        full = full_limit(adc)
+        for mhz in (56, 168):
+            check(wired(image, engineering, None, voltage=adc, mhz=mhz) == full, "dock clipped")
+        check(wired(image, engineering, full - 1, voltage=adc) == full - 1, "late dock STOP")
+        rf = case(image, engineering, None, voltage=adc, anchor=0, expected=False)
+        early = case(image, engineering, full-100, voltage=adc,
+                     anchor=mounted(full*10, adc, 2), expected=True)
+        check(rf["cap"] == full and early["cap"] == full and early["end"] == "radio_stop",
+              ("wrong full radio ceiling", rf, early))
+        rows.append((adc, full))
+    return {"adc_and_1_1_us": rows, "wired_clocks_mhz": [56, 168], "paths": 5 * len(rows)}
+
+
 def interlocks(im, engineering):
     matrix = [
         (0xBC, 1),
@@ -360,7 +387,7 @@ def interlocks(im, engineering):
         (0xBC, 255),
         (0x1D180, 2),
         (0x1D183, 0x14),
-        (0x1D183, 0x17 - engineering),
+        (0x1D183, 0x19 - engineering),
         (0x1D182, 0),
         (0x1D180, 0),
         (0xA5, 0x80),
@@ -472,17 +499,17 @@ def transition_test(image, engineering):
 
         def clock(cpu, access, addr, size, value, data):
             if value == 0x10000:
-                put(cpu, DWT, 1000 + (end or 1000) * TICK, 4)
+                put(cpu, DWT, 1000 + (end or NOMINAL) * TICK, 4)
 
         with transient(c):
             c.hook_add(UC_HOOK_MEM_WRITE, clock, begin=PA, end=PA)
-            out = v.lamp(c, end, expected_limit=1000)
-            check(out["ticks"] == (end or 1000), ("wired gate", out))
+            out = v.lamp(c, end, expected_limit=NOMINAL)
+            check(out["ticks"] == (end or NOMINAL), ("wired gate", out))
         d = status()
         verify_ring(None)
         check(
             d["last_mounted"]
-            and d["last_mounted"]["gate_us"] == (end or 1000)
+            and d["last_mounted"]["gate_us"] == (end or NOMINAL)
             and not d["trim_thirds"]
             and not d["locked_rx"]
             and not val(c, R + 0x820, 1),
@@ -517,7 +544,7 @@ def transition_test(image, engineering):
         )
         return rec
 
-    fire(None, 950)
+    fire(None, NOMINAL)
     anchor = dock(69)
     a = fire(10, 69)
     for i in range(3):
@@ -538,11 +565,11 @@ def transition_test(image, engineering):
     dock(148)
     fire(None, 148)
     dock(None)
-    rec = fire(None, 950)
+    rec = fire(None, NOMINAL)
     check(
         rec["last_mounted"]["cause"] == "timer_limit"
-        and rec["last_mounted"]["gate_us"] == 1000
-        and rec["last_live"]["gate_us"] == 950,
+        and rec["last_mounted"]["gate_us"] == NOMINAL
+        and rec["last_live"]["gate_us"] == NOMINAL,
         "mixed timer limits",
     )
     return dict(
@@ -554,7 +581,7 @@ def tables(image, engineering):
     """Use the stock manual timings as an independent gate oracle.
     Walk from the anchor to both dial limits, including out-of-range
     detents. Check all native step transitions under four capacitor readings."""
-    levels = power.M_US[:21]
+    levels = power.M_US
     counts = limits = 0
     with t.target(image, engineering):
         c = t.cold(image)
@@ -579,9 +606,9 @@ def tables(image, engineering):
                 for d in [0] + [1] * 10 + [-1] * 20 + [1] * 10:
                     if d:
                         run(c, L + (0x11860 if d == 1 else 0x893C))
-                        shift = max(-9, -anchor_i, min(9, 20 - anchor_i, shift + d))
+                        shift = max(-9, -anchor_i, min(9, 21 - anchor_i, shift + d))
                     expect = (
-                        min(950, levels[anchor_i + shift] * 495**2 // min(adc, 495) ** 2)
+                        min(full_limit(adc), levels[anchor_i + shift] * 495**2 // min(adc, 495) ** 2)
                         if shift
                         else limit(ref, adc)
                     )
@@ -595,25 +622,25 @@ def tables(image, engineering):
                         ("manual step", anchor_i, adc, d, shift, expect, got),
                     )
                     counts += 1
-                    limits += int(expect == 950)
+                    limits += int(expect == full_limit(adc))
         for bad in (
             0,
             0xFFFFFFFF,
             mounted(0),
-            mounted(20001),
+            mounted(50001),
             mounted(340, 0),
             mounted(310, 1024),
             mounted(123, 495, 3),
             mounted(123, 495, 4),
         ):
             put(c, ui.STATE, bad, 4)
-            check(t.invoke(c, "radio_width") == 950, "invalid anchor used")
+            check(t.invoke(c, "radio_width") == NOMINAL, "invalid anchor used")
         # Fractional microseconds survive at zero trim. Absent ADC, ties
         # and the low end all have deterministic bounded behaviour.
         edge = 0
         for previous in (1, 460, 495, 507, 1023):
             for current in (0, 1, 455, 482, 495, 515, 1023, 65535):
-                for w in (1, 284, 285, 286, 290, 300, 690, 694, 695, 696, 9999, 10409, 19999, 20000):
+                for w in (1, 284, 285, 286, 290, 300, 690, 694, 695, 696, 9999, 10409, 19999, 20000, 20001, 34999, 35000, 35001, 42720, 42999, 50000):
                     ref = mounted(w, previous)
                     put(c, t.CAP, current, 2)
                     put(c, ui.STATE, ref, 4)
@@ -700,6 +727,7 @@ def calibrated_gates(image, engineering):
                     and shot["end"] == "reference_cap"
                     and "达到设定功率" in brief(r)
                     and "灯内超时停止" not in brief(r)
+                    and "已达最大闪光时长" not in brief(r)
                     and round(elapsed / TICK, 2) == shot["us"]
                     and not b.expired,
                     ("PA0 gate", shot, target, poll, post),
@@ -731,18 +759,20 @@ def calibrated_gates(image, engineering):
             s["end"] == "radio_stop" and b.loads == [clock * 117] and "无线 STOP" in brief(r),
             "early STOP overwritten",
         )
-        for hard in (0, mounted(10409, 510, 2), mounted(9500)):
+        for hard in (0, mounted(35040, 510, 2), mounted(35000)):
             for stalled in (False, True):
                 b, r, s = gate(hard, mhz=clock, lead=clock * 34, seed=0xFFFE0000, stalled=stalled)
                 check(
                     b.expired_polls == 0
-                    and s["us"] == 950
+                    and s["us"] == NOMINAL
                     and s["end"] == "timer_limit"
-                    and "灯内超时停止" in brief(r),
+                    and "已达最大闪光时长" in brief(r)
+                    and "灯内超时停止" not in brief(r)
+                    and r["reference"]["last_live"]["cause"] == "timer_limit",
                     ("absolute guard", s),
                 )
         for seed in (0, 0xFFFFFFFF):
-            for w, cap in ((0, 950), (mounted(1047, 510), 105)):
+            for w, cap in ((0, NOMINAL), (mounted(1047, 510), 105)):
                 b, _, s = gate(w, mhz=clock, dwt=False, seed=seed)
                 check(
                     b.expired_polls == 1
@@ -751,19 +781,19 @@ def calibrated_gates(image, engineering):
                     and s["end"] == timed_cause(cap),
                     "missing DWT fallback",
                 )
-        for goal in (9490, 9495, 9499, 9500):
+        for goal in (9490, 9495, 9499, 9500, 9501, 34990, 34995, 34999, 35000):
             b, r, s = gate(mounted(goal), mhz=clock, poll=5, lead=2 * clock)
             check(
                 s["end"] == timed_cause(goal / 10) and abs(s["us"] - goal / 10) < 0.1,
-                ("950 boundary", clock, goal, s),
+                ("RX cap boundary", clock, goal, s),
             )
         for short in (1, 29, 31, 34, 37, 38, 41):
             b, _, s = gate(mounted(short * 10), mhz=clock)
             check(b.loads == [short * clock] and s["end"] == "reference_cap", "short gate underflow")
     # Both deadlines can interrupt at every bit. Test a local target
-    # with SysTick stalled, then the 950-us ceiling independently.
+    # with SysTick stalled, then the native 1/1 ceiling independently.
     for n in range(1, 118):
-        for target in (106, 950):
+        for target in (106, NOMINAL):
             b, _, s = gate(
                 mounted(target * 10), arrival=1, force_dwt=n, lead=5 * TICK, stalled=True, force_goal=target
             )
@@ -816,7 +846,7 @@ def cross_profile(images):
         return gate
 
     for fec in range(-9, 10):
-        cap = (29, 31, 34, 37, 41, 45, 49, 54, 62, 69, 78, 92, 106, 125, 152, 180, 218, 490, 950)[fec + 9]
+        cap = (29, 31, 34, 37, 41, 45, 49, 54, 62, 69, 78, 92, 106, 125, 152, 180, 218, 490, NOMINAL)[fec + 9]
         for half in (12, 24, 48):
             timer = reload_us(cap)
             boundary = timer - (half * 117) // TICK
@@ -839,11 +869,11 @@ def cross_profile(images):
             )
             samples = [paired(tick, half, fec=fec, anchor=mounted(10 * cap)) for tick in arrivals]
             check(samples == sorted(samples), "STOP boundary order")
-        for tick in (999, 1000, 1001):
+        for tick in (NOMINAL - 1, NOMINAL, NOMINAL + 1):
             a, b = [wired(images[e], e, tick, fec=fec) for e in (False, True)]
             check(a == b, ("wired profile disagreement", fec, tick, a, b))
             counts["wired"] += 1
-    for tick in (1, 2, 462, 901, 932, 933, 934, 949, 950, 951, 1001, None):
+    for tick in (1, 2, 462, 901, 932, 933, 934, 949, 950, 951, 1001, 2001, 3400, 3483, 3484, 3499, 3500, 3501, None):
         paired(tick, 24, anchor=0)
     check(
         counts["radio_stop"] > 60
@@ -891,9 +921,11 @@ def verify(image, *, engineering):
     for n in [0, 1, 0x7F, 0x80, 0xFE, 0xFF]:
         test(25, seq=n, expected=True)
     for w, expected in [
-        (0, 950),
-        (0xFFFFFFFF, 950),
-        (mounted(10400, 495, 2), 950),
+        (0, NOMINAL),
+        (0xFFFFFFFF, NOMINAL),
+        (mounted(10400, 495, 2), 1040),
+        (mounted(35000, 495, 2), NOMINAL),
+        (mounted(35060, 495, 2), NOMINAL),
         (mounted(1480), 148),
         (mounted(1060), 106),
         (mounted(290), 29),
@@ -905,7 +937,7 @@ def verify(image, *, engineering):
             check(test(None, anchor=w, poll=84)["cap"] == expected, "fractional ceiling")
         else:
             check(test(None, anchor=w, expected=False)["cap"] == expected, "wrong RX ceiling")
-    check(wired(image, engineering, None, anchor=mounted(290)) == 1000, "RX cap leaked to wired")
+    check(wired(image, engineering, None, anchor=mounted(290)) == NOMINAL, "RX cap leaked to wired")
     for adc in (460, 470, 480, 490, 495, 500, 507):
         test(None, anchor=mounted(1060, 490), voltage=adc, expected=False)
     points = []
@@ -927,8 +959,8 @@ def verify(image, *, engineering):
             cases += len(ticks)
     for f in range(-9, 10):
         check(wired(image, engineering, 148, anchor=0, fec=f) == 148, "FTTL FEC dock")
-        check(wired(image, engineering, None, anchor=0, fec=f) == 1000, "FTTL timer dock")
-        check(test(148, fec=f, anchor=0, expected=True)["cap"] == 950, "FTTL FEC RX")
+        check(wired(image, engineering, None, anchor=0, fec=f) == NOMINAL, "FTTL timer dock")
+        check(test(148, fec=f, anchor=0, expected=True)["cap"] == NOMINAL, "FTTL FEC RX")
         for s in (None, 41, 148):
             wired(image, engineering, s, fec=f)
             cases += 1
@@ -939,6 +971,7 @@ def verify(image, *, engineering):
         "discontinuity on moving STOP",
     )
     return dict(
+        full_power=full_power_paths(image, engineering),
         transitions=transition_test(image, engineering),
         calibration=calibrated_gates(image, engineering),
         dial=tables(image, engineering),

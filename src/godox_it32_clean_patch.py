@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""iT32 FTTL F1.18. Offline delta application and identity check, standard library only."""
+"""iT32 FTTL F1.20. Offline delta application and identity check, standard library only."""
 
 import argparse
 from hashlib import md5, sha256
@@ -14,25 +14,24 @@ CUT = 0xE1000
 START = 0xA0000
 END = 0xA8000
 LABEL = b"iT32_V1.18.bin" + bytes.fromhex("0e00aa55669977882233")
-REV = (0x16, 0x17)
+REV = (0x18, 0x19)
 PROFILES = ("Photo", "Engineering")
-RELEASE = "F1.18"
+RELEASE = "F1.20"
 NAMES = tuple(f"iT32_{RELEASE}_{p}.bin" for p in PROFILES)
 DIGESTS = (
-    "9aff5bfe96c3c3df4f3a9b62ffc5618cee7ff2c7b98d85e3c8d6354e6bfd8e0f",
-    "ec46024730554a38419e8dca120906706639d623d5ff5908a8bb0725aa24cd4f",
+    "cd71d7b53bdddc0ce59c326e9803435c7fe83adc7725e138490597665c9fec94",
+    "8b6849e0620e20c4a1fd77f48d07137a8a35d6e005313481ddbf2b7c0c135cda",
 )
 SHOES = (
-    "cfb193f265211c074810431ee0607fce3a6803684f5dc72c94089f3ef1162c02",
-    "7a520117cb528adfbe2cb03665faa3f76be92ad119cddfd599f995869083b4bb",
+    "494b5abfe7935a3a3284f8fe6ff60e7d3bfd2b708b65f307a839a0546a965306",
+    "e5739d0e4cdccf64bb6245737753bb6b8c1702a735e3c53007e7ba3163fb7d08",
 )
 PATCHES = tuple(p.lower() + ".patch.txt" for p in PROFILES)
-# Contiguous rows keep the text patch under the same 128 KiB bound.
+# Allow both F1.20 patches with all caption and warning glyphs included.
+# Keep the same row format and less than the previous 144180-byte input cap.
 ROW_BYTES = 256
-MAX_DELTA = 128 * 1024
-# Every well-formed payload row has at least 10 ASCII bytes with a newline.
-# Allow only the extra CRs that can fit, then enforce the normalised limit.
-MAX_WIRE = MAX_DELTA + MAX_DELTA // 10 + 1
+MAX_DELTA = 136 * 1024
+MAX_WIRE = MAX_DELTA + 4096  # CRs for the distributed patches, both <4096 lines
 
 
 def check_image(image, *, engineering):

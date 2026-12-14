@@ -1,4 +1,4 @@
-"""Shared V1.18 helper for FTTL F1.18. Historical entry points omitted."""
+"""Shared V1.18 helper for FTTL F1.20. Historical entry points omitted."""
 
 
 
@@ -10,8 +10,8 @@ import godox_it32_body_build as body
 
 def guarded_sources(original, *, required_revision, **options):
     router, menu, status = original(**options)
-    if not (options.get('quiet_idle') and required_revision in (0x16, 0x17)):
-        raise ValueError('BB16 or BB17 and display events required')
+    if not (options.get('quiet_idle') and required_revision in (0x18, 0x19)):
+        raise ValueError('BB18 or BB19 and display events required')
     # R0 is FILM_SETTINGS here. Read the two adjacent bytes in one LDRH.
     # The same four halfwords preserve the address of the timing hook.
     router = body.replace_once(router, f"""ldr r1, ={body.FILM_PEER:#x}

@@ -1,4 +1,4 @@
-"""Offline F1.18 runtime regression against the actual Cortex-M4 USB and SPI hooks."""
+"""Offline F1.20 runtime regression against the actual Cortex-M4 USB and SPI hooks."""
 
 from hashlib import shake_256
 from pathlib import Path
@@ -29,7 +29,7 @@ COMMON = {
     0x10E: (b"X5CT", 44),
     0x111: (b"FT11", 16),
     0x113: (b"FTR4", 64),
-    0x114: (b"F118", 8),
+    0x114: (b"F120", 8),
     0x115: (b"C15S", 24),
 }
 LAB = {
@@ -63,7 +63,7 @@ def frame(tag, payload, generation=1):
 class Replay:
     def __init__(self, image, engineering):
         self.image, self.engineering = image, engineering
-        self.rev = 0x17 if engineering else 0x16
+        self.rev = 0x19 if engineering else 0x18
         _, self.link = make_pair(image, image[0xA0000:0xA8000])
         self.c = c = self.link.lamp
         check(
@@ -131,7 +131,7 @@ class Replay:
             reply = self.read(selector, allowed=selector in expected)
             if selector in expected:
                 check((reply[:4], len(reply)) == expected[selector], f"bad layout for {selector:#x}")
-        check(self.read(0x114) == b"F118" + bytes([4, self.rev, int(self.engineering), 0]), "identity")
+        check(self.read(0x114) == b"F120" + bytes([5, self.rev, int(self.engineering), 0]), "identity")
         state = self.read(0x115)
         check(state[4:14] == bytes((1, 0, 0, 1, 2, 1, self.rev, self.rev, 1, 0)), ("wrong C15S", state))
         for i, addr in enumerate((0xB70, 0xB77, 0xB1C, 0xAE3, 0xACA)):
@@ -323,7 +323,7 @@ class Replay:
         c = self.c
         self.read(0x8000, allowed=False)
         base = R + 0x1F94
-        pixels = shake_256(b"FTTL F1.18 RGB565").digest(320 * 172 * 2)
+        pixels = shake_256(b"FTTL F1.20 RGB565").digest(320 * 172 * 2)
         c.mem_write(base, pixels)
         c.mem_write(R + 0x1F28, pack("<4I", base, 0, base, 320 * 172))
         c.mem_write(R + 0x1F44, pack("<6I", (172 << 16) | 320, 0, 0, R + 0x1F28, 2, 0x08036C89))
@@ -408,12 +408,12 @@ class Replay:
         for addr in (0x08036BB8, 0x0801D728):
             c.hook_add(UC_HOOK_CODE, no_reply, begin=addr, end=addr)
         put(c, R + 0xA4C, 0)
-        for peer in (*range(0x19), 255):
+        for peer in (*range(0x1B), 255):
             put(c, PEER, peer)
             put(c, R + 0x1FE58, 9, 4)
             put(c, R + 0x1FE70, 0, 4)
             delays.clear()
-            wanted = 1000 if peer == 0 or 2 <= peer <= 0x17 and peer != self.rev else 0
+            wanted = 1000 if peer == 0 or 2 <= peer <= 0x19 and peer != self.rev else 0
             check(
                 run(c, L + 0x91230) == 0 and delays == [5] * wanted and word(c, R + 0x1FE72, 2) == wanted,
                 f"boot wait mismatch for peer {peer:#x}",

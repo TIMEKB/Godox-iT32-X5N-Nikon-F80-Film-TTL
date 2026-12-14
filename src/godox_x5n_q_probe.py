@@ -1,4 +1,4 @@
-"""Shared V1.18 helper for FTTL F1.18. Historical entry points omitted."""
+"""Shared V1.18 helper for FTTL F1.20. Historical entry points omitted."""
 from godox_x5n_trace import TRACE_RAM
 
 Q_PROBE_WIRE = TRACE_RAM + 96

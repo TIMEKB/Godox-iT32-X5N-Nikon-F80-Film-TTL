@@ -1,4 +1,4 @@
-"""Offline builder for FTTL F1.18. No live device operations."""
+"""Offline builder for FTTL F1.20. No live device operations."""
 
 from contextlib import ExitStack, redirect_stdout
 from functools import partial
@@ -43,7 +43,7 @@ def pinned(image, *, engineering):
     if type(engineering) is not bool:
         raise ValueError("select Photo or Engineering")
     targets.check_image(image, engineering=engineering)
-    return targets.RELEASE.replace(".", "").encode("ascii") + bytes((4, REV[engineering], engineering, 0))
+    return targets.RELEASE.replace(".", "").encode("ascii") + bytes((5, REV[engineering], engineering, 0))
 
 
 def factory(archive=kit.FACTORY_PACKAGE):
@@ -104,6 +104,15 @@ def clean_sources(original, rev, **options):
         "stock:\nldr r6, =0x200009ec",
         "check_mode:\ncmp r1, #2\nbeq inhibited\nstock:\nldr r6, =0x200009ec",
     )
+    # Call the same V1.18 M table + voltage law as the wireless limit.
+    # All pre-existing mode/temperature/charge/peer guards have already run.
+    # The IRQ prologue saved r4-r12 and LR. r6 holds the mode pointer.
+    router = replace_once(
+        router,
+        "movw r1, #1000\nstrh r1, [r4]",
+        f"ldr r3, ={ui.L + ui.APP + 5:#x}\n"
+        "blx r3\nstrh r0, [r4]",
+    )
     # The active gate start is in the metering wrapper. Erase the retired
     # trampoline completely without moving the live wait or restore slots.
     a, b = router.index(".org 0x100"), router.index(".org 0x140")
@@ -142,7 +151,7 @@ def cold_start(image, rev):
     beq eligible_bb
     cmp r2,#0x14
     blo native_bb
-    cmp r2,#0x17
+    cmp r2,#0x19
     bhi native_bb
 eligible_bb:""",
     )
@@ -171,6 +180,10 @@ eligible_bb:""",
     # Preserve RC3's early exit from Nikon modelling flash. Normal Multi is separate.
     before = bytes.fromhex("012800f03e81022818bfbde8f09f288820f00800")
     replace_at(out, 0x21B1E, before, before[:8] + b"\x00\xbf" + before[10:])
+    # F1.20: the old formatter derived both major and tens from r3 = 1.
+    # Feed the three digits separately. Keep G3 model and vendor trailer.
+    replace_at(out, 0x4F2B6, bytes.fromhex("08214ff00103305c1a46"),
+               bytes.fromhex("00214ff00203305c0122"))
     for offset, fmt in DEVICE_INFO:
         replace_at(out, offset, fmt, fmt.replace(b"V%", b"F%"))
     replace_at(out, cold.START, b"\xff" * len(code), code)
@@ -245,4 +258,6 @@ def validate(image, stock, *, engineering):
             b"V%", b"F%"
         ):
             raise ValueError("body About panel version changed")
+    if image[0x4F2B6:0x4F2C0] != bytes.fromhex("00214ff00203305c0122"):
+        raise ValueError("unexpected F1.20 About digits")
     ui.symbols(image, engineering=engineering)

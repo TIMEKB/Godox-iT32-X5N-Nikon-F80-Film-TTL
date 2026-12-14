@@ -1,10 +1,10 @@
 {
   "compiler": "Homebrew clang version 20.1.8",
   "cross_profile": {
-    "identical_pairs": 567,
+    "identical_pairs": 574,
     "rf_power": 277,
-    "rf_stop": 212,
-    "rf_timer": 21,
+    "rf_stop": 220,
+    "rf_timer": 20,
     "synthetic": true,
     "wired": 57
   },
@@ -13,20 +13,20 @@
     "missing_final_newline_profiles": 2,
     "normalised_crlf_profiles": 2,
     "per_profile_changed_payload_bytes": [
-      50230,
-      55092
+      51740,
+      56607
     ],
-    "rejected": 53,
+    "rejected": 55,
     "round_trips": 2
   },
   "factory_comparison": {
     "Engineering": [
-      "固件版本: F1.18",
-      "Version: F1.18"
+      "固件版本: F1.20",
+      "Version: F1.20"
     ],
     "Photo": [
-      "固件版本: F1.18",
-      "Version: F1.18"
+      "固件版本: F1.20",
+      "Version: F1.20"
     ],
     "screens": {
       "dock-m-en": "08935b09060c00e12cd03e83f746dcca30cf595416b6383f1ccb87153472c5c3",
@@ -139,6 +139,38 @@
         "BB17": {
           "cases": 27,
           "polls": {
+            "contacts": 0,
+            "d0": 80,
+            "e8": 0,
+            "starts": 0
+          },
+          "sent": [
+            "ok",
+            "late_pb15",
+            "early",
+            "late_c4"
+          ],
+          "starts": 0
+        },
+        "BB18": {
+          "cases": 27,
+          "polls": {
+            "contacts": 0,
+            "d0": 80,
+            "e8": 0,
+            "starts": 0
+          },
+          "sent": [
+            "ok",
+            "late_pb15",
+            "early",
+            "late_c4"
+          ],
+          "starts": 0
+        },
+        "BB19": {
+          "cases": 27,
+          "polls": {
             "contacts": 800,
             "d0": 1600,
             "e8": 805,
@@ -237,6 +269,38 @@
         "BB16": {
           "cases": 27,
           "polls": {
+            "contacts": 0,
+            "d0": 80,
+            "e8": 0,
+            "starts": 0
+          },
+          "sent": [
+            "ok",
+            "late_pb15",
+            "early",
+            "late_c4"
+          ],
+          "starts": 0
+        },
+        "BB17": {
+          "cases": 27,
+          "polls": {
+            "contacts": 0,
+            "d0": 80,
+            "e8": 0,
+            "starts": 0
+          },
+          "sent": [
+            "ok",
+            "late_pb15",
+            "early",
+            "late_c4"
+          ],
+          "starts": 0
+        },
+        "BB18": {
+          "cases": 27,
+          "polls": {
             "contacts": 1600,
             "d0": 1600,
             "e8": 1600,
@@ -245,7 +309,7 @@
           "sent": [],
           "starts": 0
         },
-        "BB17": {
+        "BB19": {
           "cases": 27,
           "polls": {
             "contacts": 0,
@@ -305,7 +369,7 @@
       "bad_image",
       "lost_ack"
     ],
-    "boot_combinations": 270,
+    "boot_combinations": 378,
     "event_source": "reconstructed BB12 contact records, not new captures",
     "historical_baseline": {
       "frames": 32,
@@ -326,7 +390,7 @@
     },
     "settings_migration": {
       "cases": 120,
-      "locked_roundtrips": 16,
+      "locked_roundtrips": 36,
       "modes": [
         "auto",
         "film",
@@ -352,32 +416,33 @@
       ],
       "reboots_per_case": 2,
       "retained_gate_example_us": 104.7,
-      "same_profile_shoe_unchanged": true,
-      "transient_trim_peer_merit_cleared": true
+      "same_profile_shoe_unchanged": false,
+      "transient_trim_peer_merit_cleared": true,
+      "x5_deltas": "version x2 and finite wired/radio budgets only"
     }
   },
   "model": "iT32 square + X5 N",
   "physical_tests": false,
   "profiles": {
     "Engineering": {
-      "filename": "iT32_F1.18_Engineering.bin",
+      "filename": "iT32_F1.20_Engineering.bin",
       "layout": {
         "diff_bytes": {
-          "000000..090273": 279,
-          "090274..09ffff": 51400,
+          "000000..090273": 283,
+          "090274..09ffff": 52911,
           "0a0000..0a7263": 52,
           "0a7264..0a7fff": 3361,
           "0a8000..0e0fff": 0,
           "0e1000..0e100f": 16,
           "0e1010..0e1027": 0
         },
-        "diff_total": 55108,
+        "diff_total": 56623,
         "image_size": 921640,
         "internal_label": "iT32_V1.18.bin",
         "lamp_heap": 264,
-        "sha256": "ec46024730554a38419e8dca120906706639d623d5ff5908a8bb0725aa24cd4f",
+        "sha256": "8b6849e0620e20c4a1fd77f48d07137a8a35d6e005313481ddbf2b7c0c135cda",
         "x5_heap": 208,
-        "x5_sha256": "7a520117cb528adfbe2cb03665faa3f76be92ad119cddfd599f995869083b4bb"
+        "x5_sha256": "e5739d0e4cdccf64bb6245737753bb6b8c1702a735e3c53007e7ba3163fb7d08"
       },
       "radio": {
         "arm_bits": true,
@@ -408,14 +473,63 @@
           "start_variants": 5
         },
         "dial": {
-          "capped": 68,
-          "dial_checks": 3444,
+          "capped": 272,
+          "dial_checks": 3608,
           "invalid_anchors": 8,
-          "nominal_steps": 21,
-          "voltage_rounding": 560
+          "nominal_steps": 22,
+          "voltage_rounding": 840
         },
         "forced_expiry_points": 117,
         "fttl_fec_cases": 57,
+        "full_power": {
+          "adc_and_1_1_us": [
+            [
+              448,
+              4272
+            ],
+            [
+              449,
+              4253
+            ],
+            [
+              450,
+              4235
+            ],
+            [
+              460,
+              4052
+            ],
+            [
+              475,
+              3800
+            ],
+            [
+              490,
+              3571
+            ],
+            [
+              494,
+              3514
+            ],
+            [
+              495,
+              3500
+            ],
+            [
+              504,
+              3500
+            ],
+            [
+              509,
+              3500
+            ]
+          ],
+          "paths": 50,
+          "wired_clocks_mhz": [
+            56,
+            168
+          ]
+        },
         "interlocks": 27,
         "locked_sweep_cases": 342,
         "nominal_cycles_per_tick": 168,
@@ -520,7 +634,7 @@
           "live D0 and E1 required, read-only CLI, idle warnings, CRC suppression, five RX brand states and JSONL"
         ],
         "shoe": [
-          "X5 BB17, tail 64 B, heap 208 B",
+          "X5 BB19, tail 64 B, heap 208 B",
           "16 original CH3 DMA cycles plus 2 isolated CH8 conversions",
           "16 ADC guards, three latched hardware faults and ADC debounce",
           "bit-level RF E1/E2/E3, 15 SO faults, M/TTL rearm, X preemption, busy, CS/IRQ/EXTI restore",
@@ -553,11 +667,11 @@
           "exact BB fault counters and D0 diagnostics deferred until operation",
           "native BB/FF SPI replies, validated C4 boot phases, and on-image USB readback",
           "stock wake guard, recovery PB15-low window and genuine Nikon C4 gating",
-          "BB02..BB17 except current BB17, including factory BB04, require C4",
+          "BB02..BB19 except current BB19, including factory BB04, require C4",
           "bounded phase-1 wait, late genuine C4, and native update dispatch",
-          "c8 8b cc 2c 00 00 80; 512 segments and 32 block checksums",
+          "c8 e9 cc 2c 00 00 80; 512 segments and 32 block checksums",
           "actual D1, PB15 live/latched inputs, 1720 USB LCD tiles and screen bounds",
-          "stock vs BB17 PC2/EXTI2, OFF/S1/S2, no optical firing in FTTL, Wi-Off and RX",
+          "stock vs BB19 PC2/EXTI2, OFF/S1/S2, no optical firing in FTTL, Wi-Off and RX",
           "both native ADC schedules read 1,3,4,6,7,10 only. No ADC12 brightness data inferred",
           "FTTL wired/RX LCD off, timeout refresh, 11 guards, stale and duplicate hints, clock wrap, no firing, full USB"
         ]
@@ -567,7 +681,7 @@
         "boot_peer_cases": 26,
         "c4_frames": 4,
         "history_depth": 8,
-        "identity": "4631313804170100",
+        "identity": "4631323005190100",
         "lcd_tiles": 1720,
         "spi_pages": 5,
         "wired_wake": 1
@@ -586,8 +700,9 @@
           "split_send": 31980,
           "split_tx_stop": 29952
         },
-        "revision": 23,
-        "sha256": "7a520117cb528adfbe2cb03665faa3f76be92ad119cddfd599f995869083b4bb"
+        "revision": 25,
+        "rf_stop_poll_boundary_cases": 12,
+        "sha256": "e5739d0e4cdccf64bb6245737753bb6b8c1702a735e3c53007e7ba3163fb7d08"
       },
       "ui": {
         "journal": {
@@ -597,9 +712,9 @@
           "words": 60
         },
         "language_checks": {
-          "glyph_checks": 145,
+          "glyph_checks": 155,
           "saved_language_reboots": 4,
-          "unique_cjk": 56
+          "unique_cjk": 62
         },
         "local_fec_inputs": 10,
         "locked_records": 76,
@@ -618,8 +733,8 @@
           "wrap": true
         },
         "native_language_views": {
-          "en": 41,
-          "zh": 41
+          "en": 52,
+          "zh": 52
         },
         "rendered_views": [
           "Wi-Off",
@@ -671,32 +786,34 @@
           "BB13",
           "BB14",
           "BB15",
-          "BB16"
+          "BB16",
+          "BB17",
+          "BB18"
         ],
         "x5_block_checks": 32,
         "x5_segments": 512
       },
-      "x5": "BB17"
+      "x5": "BB19"
     },
     "Photo": {
-      "filename": "iT32_F1.18_Photo.bin",
+      "filename": "iT32_F1.20_Photo.bin",
       "layout": {
         "diff_bytes": {
-          "000000..090273": 268,
-          "090274..09ffff": 48092,
+          "000000..090273": 272,
+          "090274..09ffff": 49598,
           "0a0000..0a7263": 41,
           "0a7264..0a7fff": 1829,
           "0a8000..0e0fff": 0,
           "0e1000..0e100f": 16,
           "0e1010..0e1027": 0
         },
-        "diff_total": 50246,
+        "diff_total": 51756,
         "image_size": 921640,
         "internal_label": "iT32_V1.18.bin",
         "lamp_heap": 264,
-        "sha256": "9aff5bfe96c3c3df4f3a9b62ffc5618cee7ff2c7b98d85e3c8d6354e6bfd8e0f",
+        "sha256": "cd71d7b53bdddc0ce59c326e9803435c7fe83adc7725e138490597665c9fec94",
         "x5_heap": 440,
-        "x5_sha256": "cfb193f265211c074810431ee0607fce3a6803684f5dc72c94089f3ef1162c02"
+        "x5_sha256": "494b5abfe7935a3a3284f8fe6ff60e7d3bfd2b708b65f307a839a0546a965306"
       },
       "radio": {
         "arm_bits": true,
@@ -727,14 +844,63 @@
           "start_variants": 5
         },
         "dial": {
-          "capped": 68,
-          "dial_checks": 3444,
+          "capped": 272,
+          "dial_checks": 3608,
           "invalid_anchors": 8,
-          "nominal_steps": 21,
-          "voltage_rounding": 560
+          "nominal_steps": 22,
+          "voltage_rounding": 840
         },
         "forced_expiry_points": 117,
         "fttl_fec_cases": 57,
+        "full_power": {
+          "adc_and_1_1_us": [
+            [
+              448,
+              4272
+            ],
+            [
+              449,
+              4253
+            ],
+            [
+              450,
+              4235
+            ],
+            [
+              460,
+              4052
+            ],
+            [
+              475,
+              3800
+            ],
+            [
+              490,
+              3571
+            ],
+            [
+              494,
+              3514
+            ],
+            [
+              495,
+              3500
+            ],
+            [
+              504,
+              3500
+            ],
+            [
+              509,
+              3500
+            ]
+          ],
+          "paths": 50,
+          "wired_clocks_mhz": [
+            56,
+            168
+          ]
+        },
         "interlocks": 27,
         "locked_sweep_cases": 342,
         "nominal_cycles_per_tick": 168,
@@ -839,7 +1005,7 @@
           "live D0 and E1 required, read-only CLI, idle warnings, CRC suppression, five RX brand states and JSONL"
         ],
         "shoe": [
-          "X5 BB16, tail 1644 B, heap 440 B",
+          "X5 BB18, tail 1644 B, heap 440 B",
           "16 original CH3 DMA cycles plus 2 isolated CH8 conversions",
           "16 ADC guards, three latched hardware faults and ADC debounce",
           "bit-level RF E1/E2/E3, 15 SO faults, M/TTL rearm, X preemption, busy, CS/IRQ/EXTI restore",
@@ -867,10 +1033,10 @@
           "exact BB fault counters and D0 diagnostics deferred until operation",
           "native BB/FF SPI replies, validated C4 boot phases, and on-image USB readback",
           "stock wake guard, recovery PB15-low window and genuine Nikon C4 gating",
-          "BB02..BB17 except current BB16, including factory BB04, require C4",
+          "BB02..BB19 except current BB18, including factory BB04, require C4",
           "bounded phase-1 wait, late genuine C4, and native update dispatch",
-          "c8 7c 9e 30 00 00 80; 512 segments and 32 block checksums",
-          "stock vs BB16 PC2/EXTI2, OFF/S1/S2, no optical firing in FTTL, Wi-Off and RX",
+          "c8 da 9e 30 00 00 80; 512 segments and 32 block checksums",
+          "stock vs BB18 PC2/EXTI2, OFF/S1/S2, no optical firing in FTTL, Wi-Off and RX",
           "both native ADC schedules read 1,3,4,6,7,10 only. No ADC12 brightness data inferred",
           "FTTL wired/RX LCD off, timeout refresh, 11 guards, stale and duplicate hints, clock wrap, no firing, full USB"
         ]
@@ -880,7 +1046,7 @@
         "boot_peer_cases": 26,
         "c4_frames": 4,
         "history_depth": 1,
-        "identity": "4631313804160000",
+        "identity": "4631323005180000",
         "lcd_tiles": 0,
         "spi_pages": 0,
         "wired_wake": 1
@@ -899,8 +1065,9 @@
           "split_send": 30400,
           "split_tx_stop": 29898
         },
-        "revision": 22,
-        "sha256": "cfb193f265211c074810431ee0607fce3a6803684f5dc72c94089f3ef1162c02"
+        "revision": 24,
+        "rf_stop_poll_boundary_cases": 12,
+        "sha256": "494b5abfe7935a3a3284f8fe6ff60e7d3bfd2b708b65f307a839a0546a965306"
       },
       "ui": {
         "journal": {
@@ -910,9 +1077,9 @@
           "words": 60
         },
         "language_checks": {
-          "glyph_checks": 145,
+          "glyph_checks": 155,
           "saved_language_reboots": 4,
-          "unique_cjk": 56
+          "unique_cjk": 62
         },
         "local_fec_inputs": 10,
         "locked_records": 76,
@@ -931,8 +1098,8 @@
           "wrap": true
         },
         "native_language_views": {
-          "en": 41,
-          "zh": 41
+          "en": 52,
+          "zh": 52
         },
         "rendered_views": [
           "Wi-Off",
@@ -984,20 +1151,24 @@
           "BB13",
           "BB14",
           "BB15",
-          "BB17"
+          "BB16",
+          "BB17",
+          "BB19"
         ],
         "x5_block_checks": 32,
         "x5_segments": 512
       },
-      "x5": "BB16"
+      "x5": "BB18"
     }
   },
   "read_device": false,
-  "release": "iT32 FTTL F1.18",
+  "release": "Godox iT32 Film TTL F1.20",
   "reproducible_builds_per_profile": 2,
   "same_lvgl_frames": {
+    "dock-adjusted": "cba7146f67bf28abf09f8dba7ae549722c5f6267975f0a4754bf51a2ed31e925",
+    "dock-below-adjusted": "6c3536f28531c286bc89850a5673ffd0e8c13829334bcff412bb7f06f61c60c1",
     "dock-camera": "bd2d5661d7d217d670d02704acc813b38d3114611166217c58b6a7f0b04f9f2a",
-    "dock-check-x5-fw": "63a90a8c677a728ac037fab7ebd5598dbd8b2dcbd2c41ff7edd82ff2ec75df73",
+    "dock-check-x5-fw": "68f0d17f08c41052a35249893b509968b99af68b2ce45366df433885d3e2fa0f",
     "dock-empty": "85e63d1e9a0a1a91c315fcedd6e65caf237d45a7604ce8b01ff53bf18dffb584",
     "dock-expired": "bd2d5661d7d217d670d02704acc813b38d3114611166217c58b6a7f0b04f9f2a",
     "dock-fraction": "ffe29230320f9b43cd3f1896de6471acda9e8cc7004fe72dcb658c503eca31e7",
@@ -1006,6 +1177,9 @@
     "dock-lift": "bd20a25dda4d2b145ab8848991c2a4ec46a1f3b423e0af77a073fcf101865d7e",
     "dock-limit": "11045d4cac52e6742123d852d8274e0171470a0d2bbc715be4c0e660e4493f04",
     "dock-low": "60455e854293afe077af7118a8c72e15ed75d8230adb25b6d302e323c002dfaa",
+    "dock-maximum": "1a59fc88285266d805994539414b6b7599b3966149c0a628e1d31d2debe32f28",
+    "dock-maximum-camera": "8f662f1482c69e8cd8792d17b86374bfff46eab3d10eb9c7d96aad588c89bb3c",
+    "dock-maximum-low-voltage": "0d6fcc47697a45df0d64b5d9b9e991f04f4b4891bd2db8efb5d8774cad33260a",
     "dock-merit": "d2e9047b18ac1018c63f5ba5fa4efbf124e3e324b1113ec3567358873a8fdf27",
     "dock-merit-999": "4856368d68cc7573894f65c6f82c6cd47e4863875264d2249ba8333f8ad04d1a",
     "dock-merit-9999": "c0836c0889b7f10f37daad5c1ef42fcd52651d1998ffdadc8c590172e74725b8",
@@ -1013,28 +1187,86 @@
     "dock-merit-999999": "75d51a71e5a06f26b094ea8c9e231bdc2912016d4565e206840f8e8a32fbc8d3",
     "dock-merit-total": "2666322a719724feef32ad2748b298fcf8e6724aff6c2620006b0aec08a6e896",
     "dock-native": "8df92f4a2864e4731c54fcde348b282b701d106f6ad1c74a2f57ba897fbbf41e",
-    "dock-pair-x5-n": "84bc252816e4deb0eb6e4e19bd08271934c23ad22e7500f191ca9dfa6bd1a9a0",
+    "dock-near-maximum": "6be7449b32ce35f107bece0f32958feec791f3fe34dff73f5700ef685656c599",
+    "dock-pair-x5-n": "3d0df047cc91e3b7d2db66d7cefc785c056703a19540f176904f19aada68c6be",
     "dock-profile-error": "69a3122710bb46f16bd55f701c44da7652ddc4c6e28439d29a9438158bdbaf72",
     "dock-third": "e631715b69fb49e40ec20631d7128ba3eee5db2ebbc84ee4849aaa4a03c0b8a2",
-    "dock-turn-h-off": "5a1911d52d5c51d0c975d91714288a3a2df60fc6aa0fc18f475085dd6244c2fd",
-    "rx-check-x5-fw": "bdd64b3f32f5c79ada923772b39c10c9718fcf0ad47d54c50541704dff52a852",
+    "dock-turn-h-off": "da65e6e6c3ca209953f24bc980e6f6ebb87be7b67603c9ea39b365b8802b720d",
+    "en-dock-adjusted": "3c06eb562ba37901f2f184efa6ce1b95ad45409cf40c340b5a4ff63dd002b177",
+    "en-dock-below-adjusted": "dfcef610e40f5c4088edabf6ea693285c7cfe1ba825d18008d3895860765881c",
+    "en-dock-camera": "82b8864933fab97501a2008e6aa2ca9326e2044bfcf2d01d6fb3014b8b152105",
+    "en-dock-check-x5-fw": "bff12f9f0dee3c6698617ec32545617b93aa06c90d308f600f8961d064355a1b",
+    "en-dock-empty": "ff335c2d05fc5406d4cfbbfd45200d162efa367aabef4f8d7d3499574f48fa80",
+    "en-dock-expired": "82b8864933fab97501a2008e6aa2ca9326e2044bfcf2d01d6fb3014b8b152105",
+    "en-dock-fraction": "8c3068b32c36210284b8e0da7db12bcb36b53a5ac5d3942c586c8ca86a69b095",
+    "en-dock-guard": "82b8864933fab97501a2008e6aa2ca9326e2044bfcf2d01d6fb3014b8b152105",
+    "en-dock-invalid": "ff335c2d05fc5406d4cfbbfd45200d162efa367aabef4f8d7d3499574f48fa80",
+    "en-dock-lift": "5e7098f07b12fb20d7763d3de8b3bc9c741baa5da3d234a5142d1174321bde13",
+    "en-dock-limit": "314b30facefe71f4dd8044c5184cf56c458a1bac3d3274ff70b6b01217a91440",
+    "en-dock-low": "82969920ee1bb32713a3c1550a3df967d0a74bb49573382c69bc5d07f2aef944",
+    "en-dock-maximum": "8b5e0e20f1890528a4f04e11678173d51cd9e0a074c1684616658cd0bd278ab2",
+    "en-dock-maximum-camera": "5fe76b600d90d9e9fdc02c5ee60edb798be51a0af64d1a8a7ca9036a00dfac0f",
+    "en-dock-maximum-low-voltage": "ad1812a08036adb3c1cbe38d33947f5e9709314adcf7c2823007f9c7703f2edf",
+    "en-dock-merit": "4f80a479ceca23778498d59f7376962522c61459aee352e17abb2feff07e3539",
+    "en-dock-merit-999": "7523b22455834d09d4032a94aa938abb33ad894ccf709b0b1819d111a4b0055b",
+    "en-dock-merit-9999": "7504555d3670747e32c8bb12fc472b67a4148744277cdfad0132024d691714fa",
+    "en-dock-merit-99999": "9ccf30874a4be530bb0fedb960f820cf7ed50177122fd05051ecb91dc41d6bfe",
+    "en-dock-merit-999999": "a1e81c04000dc5e0307719e786e9d172f373d5357147a17e4d110cb09034c8fe",
+    "en-dock-merit-total": "b5dc1c5904f53d704419256123cbc3bc98423a6e6b89acaeebcd4d1f60745318",
+    "en-dock-native": "8df92f4a2864e4731c54fcde348b282b701d106f6ad1c74a2f57ba897fbbf41e",
+    "en-dock-near-maximum": "475eabcb334abd8056c114db3f7e20b6fa7eff0e18fbe4007feb09583982b5fc",
+    "en-dock-pair-x5-n": "27a5d3982c1fde20e65fddebc7e2dcd72fa7de658f9d012fa2608e7acc119e8e",
+    "en-dock-profile-error": "c387cb9e180e02162454ca45be34f87bb8dff52ff9d7b617dceddad6c3fc04dc",
+    "en-dock-third": "93c1ebb891b78e4a35b8850e03e61ac8d84e790cdcdc4a355924f080bf512fc6",
+    "en-dock-turn-h-off": "1010201d7ea2207828647ae21b97284d92086b5407d6131158b6c0762064791a",
+    "en-rx-below-adjusted": "c03fb1a03e63cef13062275078fc060d0467e289de34d02e496902ab5b2cbc06",
+    "en-rx-check-x5-fw": "d5bfc87fda228a37ca902047e812541e41218f894e174215f633e63633f29c29",
+    "en-rx-empty": "69cf1decf6b6e500b6734168b5c41a332a4a50867d85c64e696bf23910b028e4",
+    "en-rx-limit": "ae59f086a41049b236f60e80eb51c4b5965da0deb71ea4baec8a20c84763d6b8",
+    "en-rx-local": "c90483e09b9a33fdc9ab3286399dc403fb18ee65c567eaec3259774f941565f9",
+    "en-rx-locked": "3969a311ed8ff0f230b9145ec66432565d2d8b4cc7a48d72dfb2fe4da0163eef",
+    "en-rx-long": "6bbc51d072660ba6b2b37843d594740af6652e039979f08687cc628fee7b0aac",
+    "en-rx-low": "c78f8683223c7ae0ed588600a323f9b9c095e727d698ef2a138df3d5f30c99d6",
+    "en-rx-maximum": "7584d88a03e856e3ae613659831395e9922f62e141828d6d30973d095efc9d1a",
+    "en-rx-maximum-low-voltage": "4c96fbb72e6f10d814163b854c3ed13320c98176634832ea64b83c47aa1a8759",
+    "en-rx-maximum-no-anchor": "c77c8d6dd08e92a5a909e2bb278d3d747f5ddb32a0afd39dde6bedbc57ad5de4",
+    "en-rx-maximum-radio": "4ecf7e3c8a2b325c276ffc67506434eea765ebf74d225fca9c83e3810b4ddd0f",
+    "en-rx-minimum": "eb3f877969413bc40e127309e8376b8fd7ddb02db8de91e0c7da47dabf12b7e7",
+    "en-rx-minus": "4ef214295dd88f20ee42a8d8c7105da5469c89d7234b88ae42113d1cdbacda82",
+    "en-rx-native": "6390bfef8b1faf998055abfa4a3739c042241d57d88c285d7c5a2644b114f202",
+    "en-rx-near-maximum": "3a0e178a2be49bb1c9e003ec46027a61557bc319d811e1721972aee725e098a6",
+    "en-rx-pair-x5-n": "f3d8b54e12ccfcb9a26feaea7ba1d2722fff105caab1d0d3b5f84cd2719c2c74",
+    "en-rx-plus": "3b234668b4f34f632f2cdcfc1616a01ea6f4b7c1bba58968ab403d48ca0a28af",
+    "en-rx-plus-one": "ac99695ec6396031ce2de5c24c680efe18bd3cd18a4a670a2c5e188953dfabbd",
+    "en-rx-profile-error": "3f03252e2c7f4851964f0a115c267eaf52bf6d1e5cac8ba56012ee095e18850d",
+    "en-rx-radio-stop": "7dfeb357431be10737f843a9e838b03ecb998dfa261640f9bcc21281f0658e4c",
+    "en-rx-third": "da987bb5d1123706e2cda00e2b53733a0496d0145c0f2d407d1ef968351170c6",
+    "en-rx-turn-h-off": "3d46ec17a6b8b3ca3c7a0b7d8eaea90be9135c7bf4d5b842971347da4c4ad3ad",
+    "en-rx-two-fractions": "a776660fc302119044c495c76340f7f7a9604bb2b045c7b0846516f8ed2f7aa0",
+    "en-rx-unlocked": "0e4fed102abc38a7da83c1758d82c79b92fc95552d350fe8aeec1db713937bd1",
+    "rx-below-adjusted": "72221509c600b0ab8eeecff2ee87d86020c1f1a0bbb9a18d1cd4ba01e99e8e3a",
+    "rx-check-x5-fw": "c133e08493aadc5b1c8bd859d53b098e67d06427c3852152ae9cfed890512eb0",
     "rx-empty": "384f3eba7c90c284992cd3a284a779bcbc6f5ebd10172d39bb3e0e3ff3c0b262",
-    "rx-limit": "dda403e179df8fa7d11d8a3463bf7e956a6b3411a9dc4ce4649b9264d9182832",
+    "rx-limit": "929a9c4b056ddef1a957822d2ec1b16c45b7d8663fd9d5977dcdc1b0d116f93e",
     "rx-local": "44299bfa4fd7344c9cd5b7c6195e893d20fecd5b7364c51b0ead937d021f997b",
     "rx-locked": "750e0905073472a7ce4db781f16d8c710f4529743da6bb244e618a839f20dcf8",
     "rx-long": "24c30d24ad84b7fb75e3174e1e5defa32faa46d14914040a73397ac00076aaf4",
     "rx-low": "bac0be84c9144e22ddefe92ef76f603933c8b5b24f5aafac67960b9e2d2de61b",
     "rx-maximum": "f3e0b18f727dafd6f56c83285799500dc1341793400b53526e68dbc5224fd96e",
+    "rx-maximum-low-voltage": "d0e7ad966b5e6366239e088341f22e7bcd030d7b6fe30cd5077bd29903f88230",
+    "rx-maximum-no-anchor": "a97734021d3e17734dd16293624b7d135f09d691f2ba1c30b9ea0a7dd6a4d261",
+    "rx-maximum-radio": "5dcae9523f7918b08b378febcaa0acfe6679304d7fe31376b18709f71f671298",
     "rx-minimum": "a531538bd0c4e3743d1a5071a3604464bf708a8668c83a47b5928118eab3a9f9",
     "rx-minus": "30bf3dd69e5346977018be04bb6a00fc5373586f3827e09cd3f864572810da56",
     "rx-native": "6390bfef8b1faf998055abfa4a3739c042241d57d88c285d7c5a2644b114f202",
-    "rx-pair-x5-n": "de15c23fd0be577a45c2c4ed489218b3193015da9cecb6c6f88278b0bdb727bf",
+    "rx-near-maximum": "4bbf84f52c970bdcb98b0a6a2a0371f753132bf0efe2c34d28fadc149a165fdf",
+    "rx-pair-x5-n": "da76857436fe438067438762cebe55bf010822f68b73945871a789230037b804",
     "rx-plus": "ce67807d03532a573dada6a8409c9a916ee79b0b8f51eefe3e324d2a859a4b2b",
     "rx-plus-one": "97a817ac6e0ca81587ed66c89a212924803c8094d2bfeee5039196aaa6dfa510",
     "rx-profile-error": "048553f775497b99c621cbf9ed88a01b31a10edec5912773e91a3262854becbe",
     "rx-radio-stop": "31fcc8cdb508e6bf46185785aa99ea1ac268372bb5de4c84edce2719e5477eee",
     "rx-third": "3cf64913bd30f7ceaeff5ad9758b1c4970c8f3a08e905931d6ff5ba2c49a0c47",
-    "rx-turn-h-off": "134936faf87b86af150784e17a22dfd4154722e07d825256a40573ac46a6e9c6",
+    "rx-turn-h-off": "039fb98452836e51e5a79cec607fec4437a7bd79a1af6221b295226471bf57b1",
     "rx-two-fractions": "f7163e2de338bf8eb025774f917aafa3e7dba46101e27ee83a8fb2a3ce048822",
     "rx-unlocked": "be60610fc3d1639261f8b1ddc98f6a7499e7e9d47501e5abd7c94406a14c61fd"
   },

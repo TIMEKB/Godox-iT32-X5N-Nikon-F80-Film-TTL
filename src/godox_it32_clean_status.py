@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only iT32 FTTL F1.18 USB monitor. A cached revision alone is not an upgrade receipt."""
+"""Read-only iT32 FTTL F1.20 USB monitor. A cached revision alone is not an upgrade receipt."""
 
 import argparse
 import json
@@ -9,7 +9,7 @@ import time
 
 import godox_it32_power_read as power
 
-TAGS = {b"F118\x04\x16\x00\x00": "Photo", b"F118\x04\x17\x01\x00": "Engineering"}
+TAGS = {b"F120\x05\x18\x00\x00": "Photo", b"F120\x05\x19\x01\x00": "Engineering"}
 GUARDS = ("B70", "B77", "B1C", "AE3", "ACA")
 COMMON = {0, 1, 0x107, 0x108, 0x10A, 0x10E, 0x111, 0x113, 0x114, 0x115}
 LAB = {*range(2, 9), *range(0x100, 0x107), 0x109, 0x10D, 0x110, 0x112, 0x116}
@@ -18,14 +18,14 @@ SHOT = "<IIIIIHHHHHBBBBBBI"
 
 def rx_plan(word):
     """FTR4 carries the gate-relative deadline in tenths. SysTick is a backup."""
-    if not 10 <= word <= 9500:
+    if not 10 <= word <= 42720:
         raise ValueError("分体门控参数越界")
     return dict(ceiling_us=word / 10 if word % 10 else word // 10, timer_us=(word + 9) // 10)
 
 
 def decode_status(p, *, revision):
     """FTR4. Read the actual RX limit separately from the last physical gate."""
-    if len(p) != 64 or p[:4] != b"FTR4" or revision not in (0x16, 0x17) or p[4] != revision:
+    if len(p) != 64 or p[:4] != b"FTR4" or revision not in (0x18, 0x19) or p[4] != revision:
         raise ValueError(f"需要方头 BB{revision:02X} 的 FTR4 回包")
     bits = p[7]
     anchor, last, n, previous, armed, adc = struct.unpack_from("<IIIIHH", p, 8)
@@ -135,7 +135,7 @@ def rx_history(raw, total, shots):
         armed = plans[(cursor - 1 - offset) % 8]
         if armed:
             plan = rx_plan(armed)
-            if row[10] != 1 or row[11] not in (2, 3, 4) or (row[11] == 4 and plan["ceiling_us"] == 950):
+            if row[10] != 1 or row[11] not in (2, 3, 4) or (row[11] == 4 and plan["ceiling_us"] >= 4272):
                 raise ValueError("分体计划与关断来源不符")
             item["rx_arm"] = plan
             if item["us"] is not None:
@@ -149,7 +149,7 @@ def rx_history(raw, total, shots):
     if hz in (56000000, 168000000):
         steps = [(b - a) & 0xFFFFFFFF for a, b in zip((start, entered, decision), (entered, decision, end))]
         scale = hz // 1000000
-        if sum(steps) > 2000 * scale or not 1 <= load <= 950 * scale or left > load:
+        if sum(steps) > 5000 * scale or not 1 <= load <= 4272 * scale or left > load:
             raise ValueError("分体计时快照越界")
         rx.update(
             gate_us=round(sum(steps) / scale, 3),
@@ -187,7 +187,7 @@ class Reader:
         self.tag = None
         tag = self.page(0x114)
         if tag not in TAGS or (expected and TAGS[tag] != expected):
-            raise ValueError("灯体身份不匹配，请检查 iT32 FTTL F1.18 版本和所选配置")
+            raise ValueError("灯体身份不匹配，请检查 iT32 FTTL F1.20 版本和所选配置")
         self.tag = tag
         self.rev = tag[5]
         self.profile = TAGS[tag]
@@ -197,7 +197,7 @@ class Reader:
             selector == 0x114
             if self.tag is None
             else selector in COMMON
-            or (self.rev == 23 and (selector in LAB or 0x8000 <= selector < 0x8000 + 1720))
+            or (self.rev == 0x19 and (selector in LAB or 0x8000 <= selector < 0x8000 + 1720))
         )
         if not allowed or (direction, op, index, size) != (0xC0, 0x51, 0, 64):
             raise ValueError("不允许写命令或不匹配的 USB 请求")
@@ -236,7 +236,7 @@ class Reader:
 
     def live(self):
         p = self.raw(0, "<IHHIHHBBBBIII")
-        if p[:3] != (0x4D465449, 1, 40) or p[9] > (8 if self.rev == 23 else 1):
+        if p[:3] != (0x4D465449, 1, 40) or p[9] > (8 if self.rev == 0x19 else 1):
             raise ValueError("计量回包不符")
         return p
 
@@ -267,7 +267,7 @@ class Reader:
             reference = power.read_power(self)
             boot = self.startup()
             details = (
-                power.status(self, idle=True, stop=True, revision=self.rev) if self.rev == 23 else None
+                power.status(self, idle=True, stop=True, revision=self.rev) if self.rev == 0x19 else None
             )
             live = self.live()
             z = self.state()
@@ -342,7 +342,7 @@ class Reader:
         """Keep engineering bytes separate from the interpreted PA6 evidence.
         A previous X5 trace can remain in RAM after a later wireless shot.
         """
-        if self.rev != 23:
+        if self.rev != 0x19:
             return self.snapshot()
         for _ in range(3):
             header = self.page(0x100)
@@ -386,7 +386,7 @@ class Reader:
         raise ChangingSnapshot("采集期间闪光序号或热靴快照变化，未合并不同时刻的数据")
 
     def screen(self, path):
-        if self.rev != 23 or path.suffix.lower() != ".png":
+        if self.rev != 0x19 or path.suffix.lower() != ".png":
             raise ValueError("仅工程版支持读屏，文件名须以 .png 结尾")
         if path.exists() or path.is_symlink():
             raise ValueError("请指定新的 PNG 文件名")
@@ -441,6 +441,15 @@ def confirmed(first, now):
     )
 
 
+def at_max_duration(reading):
+    """Use the saved FTTL reference and ADC. Never infer a limit merely from 1/1."""
+    if not reading or not reading.get("valid") or reading.get("approx_manual") != "1/1":
+        return False
+    adc = reading["pre_filtered"]
+    ceiling = 3500 * 495**2 // adc**2 if 448 <= adc < 495 else 3500
+    return reading["gate_us"] >= ceiling
+
+
 def brief(s):
     gate = s["last_shot"]
     causes = {
@@ -454,6 +463,10 @@ def brief(s):
         t = f"{gate['us']} µs" if gate["us"] is not None else "时长未知"
         end = f"{causes.get(gate['end'], '普通或来源未知')} {t}"
     ref = s["reference"]
+    last = ref.get("last_live")
+    if (gate and gate["us"] is not None and at_max_duration(last)
+            and gate["end"] == last["cause"] and abs(gate["us"] - last["gate_us"]) <= 0.06):
+        end = f"已达最大闪光时长 {t}"
     base = ref["last_mounted"]
     details = ""
     if s["mode"] == "FTTL":
@@ -465,7 +478,7 @@ def brief(s):
             details += f"  分体目标 {ref['rx_ceiling_us']} µs  备用定时器 {ref['rx_timer_us']} µs"
     fault = ",".join(s["inhibits"]) or "无"
     return (
-        f"iT32 FTTL F1.18 {s['profile']}  X5 读数 BB{s['peer']:02X}  模式 {s['mode']}  "
+        f"iT32 FTTL F1.20 {s['profile']}  X5 读数 BB{s['peer']:02X}  模式 {s['mode']}  "
         f"就绪 {int(s['ready'])}  拦截 {fault}  D0 {s['d0']}  E1 {s['e1']}  "
         f"C4/阶段1 {s['boot']['nikon_c4_stage1']}  已记录 {s['shots']} 发  上发 {end}{details}"
     )

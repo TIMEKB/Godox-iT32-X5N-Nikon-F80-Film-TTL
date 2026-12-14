@@ -221,7 +221,10 @@ static void record_power(const volatile it32_meter_shot *shot)
     const uint32_t adc = shot->before_filtered;
     const uint32_t cause = shot->cause;
     uint32_t packed = UINT32_MAX;
-    if ((shot->flags & IT32_METER_TIMING_VALID) && ticks && ticks <= hz / 500U &&
+    /* 5 ms of record space includes call overhead above the 4272 us
+     * maximum. This only validates telemetry after PA0 is already low. */
+    const uint32_t record_max = hz / 200U;
+    if ((shot->flags & IT32_METER_TIMING_VALID) && ticks && ticks <= record_max &&
         (hz == 168000000U || hz == 56000000U) && adc && adc <= 1023U &&
         cause >= IT32_METER_SYNC_RELEASED && cause <= POWER_LAST_CAUSE) {
         const uint32_t scale = hz / 1000000U;
@@ -288,7 +291,7 @@ void it32_film_meter_stop(uint32_t cause)
     uint16_t plan = 0;
     if (shot->path == IT32_METER_FILM_TTL && REG8(0x2001D181U) == 2U) {
         const unsigned limit = REG16(IT32_CLEAN_LOCKED_POWER + 16U);
-        if (limit >= 10U && limit <= 9500U) {
+        if (limit >= 10U && limit <= 42720U) {
             plan = (uint16_t)limit;
             RX_PLANS.rx_sequence = shot->sequence;
             RX_PLANS.rx_hz = (shot->flags & IT32_METER_TIMING_VALID) ? shot->clock_hz : 0U;

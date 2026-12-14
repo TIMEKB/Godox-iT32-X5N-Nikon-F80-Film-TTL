@@ -1,4 +1,4 @@
-"""Offline FTTL F1.18 UI tests. Run the linked Thumb code and native V1.18 LVGL."""
+"""Offline FTTL F1.20 UI tests. Run the linked Thumb code and native V1.18 LVGL."""
 
 from struct import unpack_from
 
@@ -100,7 +100,7 @@ def factory_comparison(stock, images, screens):
 
     values = {"stock": about(stock, "V1.18"), "screens": {}}
     for profile, image in zip(("Photo", "Engineering"), images, strict=True):
-        values[profile] = about(image, "F1.18")
+        values[profile] = about(image, "F1.20")
     for wifi, modes in ((0, ("ttl", "m", "multi")), (4, ("ttl", "m"))):
         for mode, label in enumerate(modes):
             for zh in (True, False):
@@ -112,12 +112,14 @@ def factory_comparison(stock, images, screens):
                         ("stock LVGL mismatch", name),
                     )
                 values["screens"][name] = sha256(original).hexdigest()
-                if zh and mode == 0:
+                if mode == 0:
+                    prefix = "" if zh else "en-"
                     role = "rx" if wifi else "dock"
                     check(
-                        screens[role + "-native"] == original, ("FTTL overlay leaked into native TTL", name)
+                        screens[prefix + role + "-native"] == original,
+                        ("FTTL overlay leaked into native TTL", name),
                     )
-                    screens["stock-" + role] = original
+                    screens[prefix + "stock-" + role] = original
     return values
 
 
@@ -226,7 +228,6 @@ LABELS_ZH = {
     "USE TTL": "普通 TTL",
     "FTTL OFF": "FTTL 已停用",
     "TAP USE TTL IN MENU": "下拉选择普通 TTL",
-    "glyphs": "上次闪光功率闪光时长µ相机触发停止灯内超时停止分体时将使用上次闪光功率暂无合体记录使用无线基准上限<",
 }
 
 
@@ -234,16 +235,21 @@ def _languages(image):
     """Resolve every non-ASCII character through V1.18, then cycle both native layouts."""
     c = board(L, image)
     desc = R + 0x14000
-    letters = sorted({ch for value in LABELS_ZH.values() for ch in value if ord(ch) > 127 or ch == "<"})
+    # Include every warning in the 20 px set, even when a character is also
+    # used in the separate 22 px captions. A union minus captions lost 停.
+    labels = (*LABELS_ZH.values(), "分体时将使用上次闪光功率暂无合体记录使用无线基准上限µ→<")
+    ui_text = sorted({ch for text in labels for ch in text if ord(ch) > 127 or ch == "<"})
     checked = 0
-    ui_text = [ch for ch in letters if ch not in "停内发止灯相触超长"]
+    letters = set()
     for face, chars, maximum in (
         (0x0806AC48, ui_text, 20),
         (0x0806B22C, ui_text, 20),
-        (L + clean.font.CAPTION, "上次闪光功率闪光时长µs相机触发停止灯内超时停止达到设定功率", 22),
+        (L + clean.font.CAPTION, "上次闪光功率闪光时长µs相机触发停止灯内超时停止达到设定功率已达最大闪光时长", 22),
         (L + clean.font.LARGE, "功德Merit+0123456789<./", 42),
     ):
         for ch in chars:
+            if ord(ch) > 127:
+                letters.add(ch)
             for reg, value in zip(
                 (UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3),
                 (face, desc, ord(ch), 0),
@@ -380,6 +386,21 @@ def _panel(image, wifi, damaged, screens=None, *, chinese=True):
     number = val(c, base + 4)
     controls = [val(c, base + i) for i in (0x14, 0x18, 0x3C, 0x44)]
 
+    def verify_label(o, text, tag):
+        face = faces[o]
+        for ch in text:
+            if (face, ch) in tested or ch.isspace():
+                continue
+            check(call(0x3B9D8, face, scratch, ord(ch), 0), ("missing glyph", tag, hex(face), ch))
+            resolved, width, bw, bh = unpack_from("<IHHH", c.mem_read(scratch, 10))
+            bitmap = call(0x3B998, resolved, ord(ch))
+            check(
+                width and bw and bh and L <= bitmap < L + 0xA0000
+                and any(c.mem_read(bitmap, (bw * bh + 1) // 2)),
+                ("empty glyph", tag, hex(face), ch),
+            )
+            tested.add((face, ch))
+
     def read_only(head, value, tile, label=None):
         refresh()
         if screens is not None:
@@ -395,6 +416,11 @@ def _panel(image, wifi, damaged, screens=None, *, chinese=True):
             f"wrong read-only view: {actual}, expect {expected}",
         )
         check(not any(map(visible, controls)), "FEC control still visible")
+        # The centre and quick tile override their face at runtime.
+        # The stock heading can inherit its face from the native style.
+        for o, text in zip((main, number, quick), actual, strict=True):
+            if o != main or o in faces:
+                verify_label(o, text, head)
         for o in (main, number):
             x, y, x2, y2 = unpack_from("<4h", c.mem_read(o + 20, 8))
             check(0 <= x < x2 < (224 if o == main else 320) and 0 <= y < y2 < 172, "clipped warning")
@@ -457,17 +483,7 @@ def _panel(image, wifi, damaged, screens=None, *, chinese=True):
                     ("overlapping labels", tag, old_name, lines[i]),
                 )
             boxes.append((lines[i], x, y, x2, y2))
-            face = faces[o]
-            for ch in lines[i]:
-                if (face, ch) in tested or ch.isspace():
-                    continue
-                check(call(0x3B9D8, face, scratch, ord(ch), 0), ("missing glyph", tag, hex(face), ch))
-                resolved, width, bw, bh = unpack_from("<IHHH", c.mem_read(scratch, 10))
-                check(
-                    width and bw and bh and call(0x3B998, resolved, ord(ch)),
-                    ("empty glyph", tag, hex(face), ch),
-                )
-                tested.add((face, ch))
+            verify_label(o, lines[i], tag)
         if tag:
             from godox_it32_power_read import rgb565_png
 
@@ -497,6 +513,10 @@ def _panel(image, wifi, damaged, screens=None, *, chinese=True):
             2: tr("Flash timer cutoff", "灯内超时停止"),
             4: tr("Power reached", "达到设定功率"),
         }.get(word >> 28, tr("Camera stop", "相机触发停止"))
+        adc = word >> 16 & 4095
+        bound = 3500 * 495**2 // adc**2 if 448 <= adc < 495 else 3500
+        if (word & 65535) >= bound * 10 and decode_power(word)["approx_manual"] == "1/1":
+            stop = tr("Max duration", "已达最大闪光时长")
         check(lines[4] == stop, ("incorrect end source", stop, lines))
 
     publish(0)
@@ -521,6 +541,12 @@ def _panel(image, wifi, damaged, screens=None, *, chinese=True):
         for word, tag in [
             (mounted(690), "camera"),
             (mounted(10409, 495, 2), "limit"),
+            (mounted(35281, 510, 2), "maximum"),  # F1.19 recorded 3528.1 us, raw timer limit
+            (mounted(35000, 495, 1), "maximum-camera"),
+            (mounted(34999, 495, 1), "near-maximum"),
+            (mounted(40520, 460, 1), "adjusted"),
+            (mounted(35000, 460, 1), "below-adjusted"),
+            (mounted(42720, 448, 2), "maximum-low-voltage"),
             (mounted(1480, 460), "fraction"),
             (mounted(310), "third"),
             (mounted(80), "low"),
@@ -547,6 +573,10 @@ def _panel(image, wifi, damaged, screens=None, *, chinese=True):
                 ("wrong power", lines, a),
             )
             check_stop(lines, word)
+            if tag in ("maximum", "maximum-camera", "maximum-low-voltage", "adjusted"):
+                check(lines[2] == "1/1" and lines[4] == tr("Max duration", "已达最大闪光时长"), tag)
+            if tag in ("near-maximum", "below-adjusted"):
+                check(lines[2] == "1/1" and lines[4] == tr("Camera stop", "相机触发停止"), tag)
         publish(mounted(690))
         normal = decor()
         for off in (0x3C, 0x44, 0x14, 0x14):
@@ -668,14 +698,30 @@ def _panel(image, wifi, damaged, screens=None, *, chinese=True):
                 "gate overwrote lock",
             )
             check_stop(lines, latest)
-        hard_limit = mounted(9500, 495, 2)
-        publish(mounted(10409, 495, 2), hard_limit)
+        hard_limit = mounted(35000, 495, 2)
+        publish(mounted(35000, 495, 2), hard_limit)
         lines = decor("limit")
         check_stop(lines, hard_limit)
-        check(lines[2].endswith("950 µs") and lines[1].endswith("1/2+.7"), "wrong cap sample")
+        check(lines[2].endswith("3500 µs") and lines[1].endswith("1/1"), "wrong cap sample")
         # A dial change can alter the next ceiling, never the previous reason.
         call(0x893C)
         check_stop(decor(), hard_limit)
+        saved_adc = val(c, t.CAP, 2)
+        for latest, tag in [
+            (mounted(35281, 510, 3), "maximum-radio"),
+            (mounted(34999, 495, 3), "near-maximum"),
+            (mounted(42761, 448, 2), "maximum-low-voltage"),
+            (mounted(40519, 460, 4), "below-adjusted"),
+        ]:
+            publish(hard_limit, latest)
+            put(c, t.CAP, 448 if (latest >> 16 & 4095) >= 495 else 510, 2)
+            lines = decor(tag)
+            check_stop(lines, latest)
+            check(lines[2].endswith(f"{(latest & 65535) / 10:g} µs"), ("lost duration", lines))
+            check((lines[4] == tr("Max duration", "已达最大闪光时长")) == tag.startswith("maximum-"), tag)
+        put(c, t.CAP, saved_adc, 2)
+        publish(0, hard_limit)
+        check_stop(decor("maximum-no-anchor"), hard_limit)
         publish(word, mounted(690, 495, 4))
         call(0x11860)
         check_stop(decor(), mounted(690, 495, 4))
@@ -694,7 +740,10 @@ def _panel(image, wifi, damaged, screens=None, *, chinese=True):
         check(decor("two-fractions")[1] == "1/128+.3 → 1/128+.7", "long adjusted label")
         publish(mounted(10409, 495, 2))
         call(0x11860)
-        check(not val(c, state + 4, 1) and _status(c)["rx_ceiling_us"] == 950, "RX override exceeded 950")
+        check(val(c, state + 4, 1) == 1 and _status(c)["rx_ceiling_us"] == 3500, "no RX full power")
+        check(decor()[1] == "1/2+.7 → 1/1", "full power label")
+        call(0x11860)
+        check(val(c, state + 4, 1) == 1, "RX override exceeded full power")
     check(
         1 not in gate_writes and val(c, fec, 1) == saved_fec,
         "screen action fired lamp or changed native FEC",
@@ -888,7 +937,7 @@ def _merit_controls(image, engineering):
             for _ in range(10 + int(active)):
                 run(c, L + 0x11860)
             check(val(c, s + 7, 1) == 10, "guard before X")
-            fired = v.lamp(c, 69, expected_limit=1000)
+            fired = v.lamp(c, 69, expected_limit=3500)
             check(fired["ticks"] == 69 * ready and val(c, s + 92, 1) == 1, "X gate skipped or blocked")
             t.invoke(c, "film_tick")
             check(
@@ -908,7 +957,8 @@ def _merit_controls(image, engineering):
     )
 
 
-FRAME_COUNT = 41
+FRAMES_PER_LANGUAGE = 52
+FRAME_COUNT = 2 * FRAMES_PER_LANGUAGE
 
 
 def verify(image, *, engineering, screens=None):
@@ -927,9 +977,13 @@ def verify(image, *, engineering, screens=None):
         merit_checks = _merit_controls(image, engineering)
         counts = {}
         for chinese in (True, False):
-            views = screens if chinese and screens is not None else {}
+            views = {}
             for wifi in (0, 4):
                 _panel(image, wifi, damaged, views, chinese=chinese)
+            check(len(views) == FRAMES_PER_LANGUAGE, ("incomplete UI coverage", chinese, sorted(views)))
+            if screens is not None:
+                prefix = "" if chinese else "en-"
+                screens.update({prefix + key: data for key, data in views.items()})
             counts["zh" if chinese else "en"] = len(views)
         return dict(
             sync_cases=sync,

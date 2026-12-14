@@ -69,7 +69,7 @@ static bool cold(void) {
            READY==0 && C4_COUNT==0 && U16(0x20000a10)==0;
 }
 static bool previous(unsigned rev) {
-    return rev!=IT32_CLEAN_TARGET && (rev==0x12 || (rev>=0x14 && rev<=0x17));
+    return rev!=IT32_CLEAN_TARGET && (rev==0x12 || (rev>=0x14 && rev<=0x19));
 }
 static bool assist_peer(void) {
     const unsigned rev=REV;
@@ -180,7 +180,7 @@ void rc3_send(void) {
     if ((BRAND==2 || (PEER & 1U) || (FLAGS & ELIGIBLE) || ASSIST_REV) &&
         (!C4_COUNT || !C4_STAGE1 || C4_PAYLOAD!=2 || BRAND!=2 ||
          READY!=1 || BODY_IMAGE!=0x7b || !U8(0x20000a53) ||
-         REV==IT32_CLEAN_TARGET || (REV && (REV<2 || REV>0x17)) ||
+         REV==IT32_CLEAN_TARGET || (REV && (REV<2 || REV>0x19)) ||
          (ASSIST_REV && REV && REV!=ASSIST_REV))) {
         FLAGS|=BLOCKED;
         return;
