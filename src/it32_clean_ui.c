@@ -1,4 +1,4 @@
-/* Square iT32 V1.18, FTTL F1.20. Last mounted FTTL exposure, read-only
+/* Square iT32 V1.18, FTTL F1.0. Last mounted FTTL exposure, read-only
  * on the radio side. No extra flash writes and no new firing paths. */
 #include <stdint.h>
 #include <stddef.h>
@@ -52,11 +52,13 @@ struct state {
     uint8_t ui_code, showing, distance_hidden;
     int8_t arm_trim;
     uint8_t dismiss; /* latched by the stock key, touch and PB15 handlers */
+    uint8_t led_session; /* former alignment byte, iT32R Film LED2 foreground only */
     uint16_t full_us; /* frozen RX ceiling for the two timer paths */
 };
 _Static_assert(offsetof(struct state, dock) == 0 && offsetof(struct state, trim) == 4 &&
                    offsetof(struct state, rx_seen) == 6 && offsetof(struct state, merit_steps) == 7 &&
                    offsetof(struct state, arm_tenths) == 16 && offsetof(struct state, dismiss) == 92 &&
+                   offsetof(struct state, led_session) == 93 && offsetof(struct state, wake_tick) == 28 &&
                    offsetof(struct state, full_us) == 94 && sizeof(struct state) == 96,
                "locked power RAM");
 static unsigned lock(void)
@@ -500,12 +502,48 @@ static void line(unsigned i, int x, int y, unsigned face, unsigned ink, const ch
 }
 #define WHITE 0xffffU
 #define MUTED 0x9d36U
+#ifdef IT32R_FILM_UI
+#define AMBER 0xec86U
+#define IVORY 0xff98U
+#define GREEN 0xff78U
+#define GOLD 0xfac5U
+#define FILM_NUMBER 0x0809cc00U
+#define FILM_TITLE 0x0809c000U
+#define FILM_TILE 0x0809c100U
+#define FILM_STRIP 0x080a7000U
+#define FILM_TICKET 0x0809c700U
+#define FILM_SCALE 0x0809bf00U
+#else
 #define GREEN 0x4f92U
 #define GOLD 0xfd86U
+#endif
 #define NUMERIC 0x080aaa00U
 #define CAPTION 0x080a9800U
 #define SMALL_NUM 0x08090af0U
 #define DOT_RULE 0x080a1e00U
+
+#ifdef IT32R_FILM_UI
+#define CARD_TEXT CAPTION
+#define CARD_BODY CAPTION
+/* The native function overwrites number styles after the FEC callback.
+ * Finish its normal refresh first. Reuse its slider, sign and hit targets. */
+void round_rx(obj value, obj units, obj sign, obj icon, obj touch, obj track, obj extra, unsigned code)
+{
+    code = rx_display_byte();
+    STOCK(RX_RENDER, void, obj, obj, obj, obj, obj, obj, obj, unsigned)
+    (value, units, sign, icon, touch, track, extra, code);
+    int active = code == (unsigned)&S->ui_code;
+    if (active) {
+        style(value, FILM_NUMBER, IVORY);
+        STOCK(0x0804feed, void, obj, unsigned, unsigned)(sign, IVORY, 0);
+    }
+    if (track)
+        STOCK(SET_TRACK, void, obj, unsigned, unsigned)(track, active ? AMBER : 0xfce1U, 0x20000);
+}
+#else
+#define CARD_TEXT (chinese_ui() ? CAPTION : FONT)
+#define CARD_BODY FONT
+#endif
 /* Render from the recorded pre-flash ADC. A later recharge, wheel change
  * or role switch cannot change this shot's ceiling. Keep the event bits. */
 static int at_max_duration(uint32_t w)
@@ -519,7 +557,7 @@ static void ending(uint32_t w, int x, int y, int at_max)
 {
     if (!measured(w))
         return;
-    unsigned face = chinese_ui() ? CAPTION : FONT;
+    unsigned face = CARD_TEXT;
     if (at_max)
         line(4, x, y, face, GOLD, UI_TEXT("Max duration", "已达最大闪光时长"));
     else if ((w >> 28) == 2)
@@ -541,7 +579,24 @@ static void dock_card(uint32_t w)
         return;
     }
     int valid = mounted(w);
-    unsigned title = chinese_ui() ? CAPTION : FONT;
+    unsigned title = CARD_TEXT;
+#ifdef IT32R_FILM_UI
+    power(a, w);
+    if (valid)
+        decimal(b, w & 65535U);
+    else
+        str(b, "--");
+    /* The background must always be allocated before the foreground. */
+    line(0, 160, 81, FILM_STRIP, AMBER, "lmmmmmmrlmmmmmmr");
+    line(1, 80, 56, title, 0xff55U, UI_TEXT("Last power", "上次功率"));
+    line(5, 240, 56, title, 0xff55U, UI_TEXT("Time  µs", "时长 µs"));
+    line(2, 80, 94, FILM_NUMBER, valid ? IVORY : MUTED, a);
+    line(3, 240, 94, FILM_NUMBER, valid ? IVORY : MUTED, b);
+    if (valid)
+        ending(w, 160, 153, at_max_duration(w));
+    else
+        line(4, 160, 153, CARD_TEXT, MUTED, UI_TEXT("No on-camera shot", "暂无合体记录"));
+#else
     line(0, 81, 48, title, MUTED, UI_TEXT("Last power", "上次闪光功率"));
     line(1, 239, 48, title, MUTED, UI_TEXT("Duration  µs", "闪光时长 µs"));
     unsigned length = (unsigned)(power(a, w) - a);
@@ -556,37 +611,51 @@ static void dock_card(uint32_t w)
     if (valid)
         ending(w, 160, 142, at_max_duration(w));
     else
-        line(4, 160, 141, FONT, MUTED, UI_TEXT("No on-camera shot", "暂无合体记录"));
+        line(4, 160, 141, CARD_BODY, MUTED, UI_TEXT("No on-camera shot", "暂无合体记录"));
+#endif
 }
 static void radio_card(uint32_t w)
 {
     char a[32], b[32];
     uint32_t latest = S->rx_seen ? POWER_LAST : 0;
     if (!mounted(w)) {
-        line(0, 179, 48, FONT, MUTED, UI_TEXT("No on-camera shot", "暂无合体记录"));
-        line(1, 160, 92, FONT, WHITE, UI_TEXT("Wireless FTTL", "使用无线 FTTL"));
+        line(0, 179, 48, CARD_BODY, MUTED, UI_TEXT("No on-camera shot", "暂无合体记录"));
+        line(1, 160, 92, CARD_BODY, WHITE, UI_TEXT("Wireless FTTL", "使用无线 FTTL"));
         if (!measured(latest))
             return;
     } else {
-        line(0, 182, 48, FONT, MUTED, UI_TEXT("Uses last on-camera power", "分体时将使用上次闪光功率"));
+#ifndef IT32R_FILM_UI
+        line(0, 182, 48, CARD_BODY, MUTED, UI_TEXT("Uses last on-camera power", "分体时将使用上次闪光功率"));
+#endif
         int k = S->trim;
         if (k) {
             int step = closest(w);
             manual_label(str(manual_label(a, step), " → "), step + k);
         } else
             power(str(a, UI_TEXT("Base ", "基准 ")), w);
-        line(1, 157, 14, FONT, WHITE, a);
+#ifdef IT32R_FILM_UI
+        /* Reuse slot 0 from the no-record page so it stays behind slot 1. */
+        line(0, 183, 48, FILM_TICKET, AMBER, "lmmmmmmmmmmmmml");
+        line(1, 183, 48, CARD_TEXT, 0x0800U, a);
+        for (int i = 0; i < 19; ++i)
+            a[i] = i == k + 9 ? 'c' : i % 3 ? 'a' : 'b';
+        a[19] = 0;
+        line(3, 160, 127, FILM_SCALE, AMBER, a);
+        line(5, 224, 103, CARD_TEXT, AMBER, "EV");
+#else
+        line(1, 157, 14, CARD_BODY, WHITE, a);
+#endif
     }
     if (measured(latest)) {
         int at_max = at_max_duration(latest);
         int wide = at_max && chinese_ui();
         duration(str(b, wide ? "" : UI_TEXT("", "时长 ")), latest);
-        line(2, wide ? 68 : 83, 157, chinese_ui() ? CAPTION : FONT, WHITE, b);
+        line(2, wide ? 68 : 83, 157, CARD_TEXT, WHITE, b);
         ending(latest, wide ? 222 : 233, 157, at_max);
     } else {
         unsigned us = cap_tenths(w, MV_RAW, S->trim);
         str(decimal(str(a, UI_TEXT("Limit ", "上限 ")), us), " µs");
-        line(2, 160, 157, FONT, us == 10U * full_us(MV_RAW) ? GOLD : WHITE, a);
+        line(2, 160, 157, CARD_BODY, us == 10U * full_us(MV_RAW) ? GOLD : WHITE, a);
     }
 }
 /* Replace only the full-size native TTL readout. Never alter FEC bytes. */
@@ -625,6 +694,9 @@ void clean_fec(obj main, obj sign)
         set_text(main, "");
     }
     if (view == FILM_FEC) {
+#ifdef IT32R_FILM_UI
+        style(W(0x20000cb8), FILM_TITLE, AMBER);
+#endif
         if (WIFI == 4)
             radio_card(w);
         else
@@ -642,9 +714,21 @@ int film_caption(obj o, const char *source)
     int quick = id == 0x0803b474;
     int ttl = quick || id == 0x08056408 || id == 0x0805699c || id == 0x080262d0;
     unsigned view = presentation();
-    if (view != FILM_FEC && S->showing)
+    if (view != FILM_FEC && S->showing) {
+#ifdef IT32R_FILM_UI
+        obj header = W(0x20000cb8);
+        if (header)
+            STOCK(0x0804ff05, void, obj, unsigned, unsigned)(header, 0x0806b22cU, 0);
+#endif
         hide_labels();
+    }
     if (o && o == QUICK_MODE) {
+#ifdef IT32R_FILM_UI
+        if (ttl && view == FILM_FEC) {
+            style(o, FILM_TILE, AMBER);
+            S->warning_tile = o;
+        } else
+#endif
         if (ttl && view >= CHECK) {
             style(o, FONT, 0xffc0);
             S->warning_tile = o;

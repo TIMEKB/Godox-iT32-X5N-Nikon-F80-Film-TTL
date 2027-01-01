@@ -1,22 +1,23 @@
 **简体中文** · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-# Godox iT32 + X5 N · Nikon F80 胶片 TTL
+# Godox iT32 / iT32R + X5 N · Nikon F80 胶片 TTL
 
-**Film TTL · F1.20**　让神牛方头 iT32 在尼康 F80 上按机身信号停闪。机顶、离机均可。灯上选 `FTTL`。
+**F1.0 预发布**　机顶和离机都可选 `FTTL`。F80 在曝光中发出停闪信号，灯屏显示上次闪光的估算功率、时长和停闪原因。短按 SET 打开 LED 造型灯，转动拨轮调亮度，再按 SET 关灯返回。
+
+| 方头 iT32 | 圆头 iT32R |
+| --- | --- |
+| 原厂 V1.18 | 原厂 V1.02 |
+| ![方头机顶停闪记录](assets/dock-camera.png) | ![圆头胶片界面](assets/round-dock.png) |
+| ![方头离机调节](assets/rx-plus.png) | ![圆头造型灯与闪灭开关](assets/round-led.png) |
+
+本项目沿用原仓库，两款灯体的版本号从 F1.20 统一改为 **F1.0**。两款固件不能混刷。X5 N 仍分 Photo **BB18** 和 Engineering **BB19**。配图由固件离线渲染。
 
 > [!WARNING]
-> 非官方预发布，仅适用方头 iT32 原厂 V1.18 和 X5 N。会改写灯体，可能更新底座。旧测试版曾意外频闪。先用测试卷，勿用于重要拍摄。圆头 iT32R 不适用。
+> 两款灯体的 F1.0 均只做了仿真验证。安装会改写灯体，也可能更新 X5 N。旧测试版曾在静置时意外频闪。请先用测试卷，勿用于重要拍摄。
 
-[下载源码和补丁](https://github.com/TIMEKB/Godox-iT32-X5N-Nikon-F80-Film-TTL/releases/tag/F1.20) · [生成与安装](GUIDE.md) · [测试与已知问题](TESTING.md)
+[下载 F1.0 源码和差分](https://github.com/TIMEKB/Godox-iT32-X5N-Nikon-F80-Film-TTL/releases/tag/F1.0) · [生成与安装](GUIDE.md) · [测试与已知问题](TESTING.md)
 
-| 原厂 V1.18 · TTL | F1.20 · 胶片 TTL |
-| :--- | :--- |
-| ![原厂机顶](assets/stock-dock.png) | ![机顶停闪记录](assets/dock-camera.png) |
-| 机顶调补偿，看距离范围 | 看上次功率、时长和停闪原因 |
-| ![原厂离机接收](assets/stock-rx.png) | ![分体拨轮调节](assets/rx-plus.png) |
-| 使用原厂无线 TTL | 沿用合体基准，拨轮调上限 |
-
-<sub>画面由固件离线渲染。保留 TTL、M 和 Multi。FTTL 仅普通同步。</sub>
+保留 TTL、M 和 Multi。FTTL 仅支持普通同步。发布包不含原厂固件或刷写器。
 
 ## 胶片 TTL 和数码 i-TTL 差在哪？
 

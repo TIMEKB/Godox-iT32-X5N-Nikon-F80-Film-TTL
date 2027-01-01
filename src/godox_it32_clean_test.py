@@ -1,4 +1,4 @@
-"""Rebuild FTTL F1.20 from a square V1.18 original and replay both MCUs.
+"""Rebuild FTTL F1.0 from a square V1.18 original and replay both MCUs.
 No hardware I/O. No lab images or diagnostic logs required.
 """
 
@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 import capstone
 import unicorn
 import godox_it32_clean as c
+import godox_it32_film_led_test as led
 import godox_it32_clean_runtime_test as runtime
 import godox_it32_clean_ui_test as views
 import godox_it32_clean_rx_test as radio
@@ -455,7 +456,7 @@ def all_tests(stock, images, *, progress=print):
     report = dict(
         scope="offline only: native ARM/Thumb instructions and simulated endpoints",
         model="iT32 square + X5 N",
-        release="Godox iT32 Film TTL F1.20",
+        release="Godox iT32 Film TTL F1.0",
         factory_sha256=sha256(stock).hexdigest(),
         physical_tests=False,
         read_device=False,
@@ -471,12 +472,13 @@ def all_tests(stock, images, *, progress=print):
         im = images[eng]
         screens = {}
         captured.append(screens)
-        entry = report["profiles"][name] = dict(filename=c.NAMES[eng], x5=f"BB{c.REV[eng]:02X}")
+        entry = report["profiles"][name] = dict(filename=c.NAMES[eng], x5=f"BB{c.REV[eng]:02X}", sha256=sha256(im).hexdigest())
         cases = [
             ("layout", lambda: layout(stock, im, eng)),
             ("v118", lambda: firmware(im, stock, eng)),
             ("runtime", lambda: runtime.verify(im, engineering=eng)),
             ("reader", lambda: readback(im, eng)),
+            ("led", lambda: led.test(im, eng)),
             ("ui", lambda: views.verify(im, engineering=eng, screens=screens)),
             ("shoe", lambda: substrate.verify(im, engineering=eng, parent=stock)),
             ("radio", lambda: radio.verify(im, engineering=eng)),
@@ -510,7 +512,7 @@ def all_tests(stock, images, *, progress=print):
     progress("Cross-profile  wired and wireless cutoff boundaries")
     report["cross_profile"] = radio.cross_profile(images)
     report["same_lvgl_frames"] = {k: sha256(v).hexdigest() for k, v in sorted(captured[0].items())}
-    progress("Native V1.18 vs F1.20  About and unmodified TTL, M and Multi")
+    progress("Native V1.18 vs F1.0  About and unmodified TTL, M and Multi")
     report["factory_comparison"] = views.factory_comparison(stock, images, captured[0])
     return report, captured[0]
 
@@ -532,7 +534,7 @@ def main():
     report["reproducible_builds_per_profile"] = 2
     payload = dump(report)
     if args.output:
-        files = dict(zip(c.NAMES, images, strict=True), **{"F1.20-report.json": payload})
+        files = dict(zip(c.NAMES, images, strict=True), **{"OFFLINE.json": payload})
         if not args.output.is_dir() or any(
             (args.output / n).exists() or (args.output / n).is_symlink() for n in files
         ):

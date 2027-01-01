@@ -1,6 +1,11 @@
 FTTL F1.18 supplemental Chinese bitmap glyphs derived from Noto Sans SC.
 (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 
+The supplemental iT32R pixel glyphs are derived from GNU Unifont 15.1.04.
+Copyright © 1998-2023 Roman Czyborra, Paul Hardy, Qianqian Fang, Andrew Miller,
+Johnnie Weaver, David Corbett, Nils Moskopp, Rebecca Bettencourt, Minseo Lee,
+Ho-Seok Ee, et al.
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://scripts.sil.org/OFL

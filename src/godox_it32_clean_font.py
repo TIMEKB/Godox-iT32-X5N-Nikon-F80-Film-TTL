@@ -98,7 +98,9 @@ def _lvgl(start, size, chars, values, *, fallback=0):
     return font + fmt + mapping + desc + indices + bitmap
 
 
-def apply(out):
+def apply(out, *, addresses=None, custom_caption=False):
+    addresses = addresses or {}
+    callbacks = tuple(addresses.get(a, a) for a in (0x08047A95, 0x08047999))
     content = TABLE.read_bytes()
     if sha256(content).hexdigest() != DIGEST:
         raise ValueError("CJK font digest mismatch")
@@ -110,8 +112,8 @@ def apply(out):
         raise ValueError("unexpected glyph count")
     # ASCII punctuation in the 22-pixel titles can fall through to the
     # standard 20-pixel text font. Keep the new big numbers local to FTTL.
-    stock = 0x0806AC48
-    if unpack_from("<IIhh", out, stock - ORIGIN) != (0x08047A95, 0x08047999, 22, 4):
+    stock = addresses.get(0x0806AC48, 0x0806AC48)
+    if unpack_from("<IIhh", out, stock - ORIGIN) != (*callbacks, 22, 4):
         raise ValueError("wrong V1.18 font face")
     replace_at(out, stock - ORIGIN + 20, b"\0" * 4, pack("<I", ORIGIN + SLOT))
     windows = (
@@ -124,6 +126,8 @@ def apply(out):
         (WARNING, 0x95E00, 0),
     )
     for (size, _, chars), (at, end, fallback) in zip(SIZES, windows, strict=True):
+        if custom_caption and at == CAPTION:
+            continue
         payload = _lvgl(ORIGIN + at, size, chars, values, fallback=fallback)
         if at + len(payload) > end:
             raise ValueError(f"Font slot at {at:#x} short by {at + len(payload) - end} bytes")
@@ -136,6 +140,12 @@ def apply(out):
         if at + len(blob) > end:
             raise ValueError("decorations exceed UI slots")
         replace_at(out, at, b"\xff" * len(blob), blob)
+    if addresses:
+        # Only the native callbacks and the terminal fallback are board specific.
+        for at in [w[0] for w in windows] + [0x94600, 0x96200, 0x95E00]:
+            if custom_caption and at == CAPTION:
+                continue
+            replace_at(out, at, pack("<II", 0x08047A95, 0x08047999), pack("<II", *callbacks))
 
 
 @lru_cache(maxsize=2)

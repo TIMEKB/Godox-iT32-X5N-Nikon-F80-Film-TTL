@@ -1,4 +1,4 @@
-"""Offline FTTL F1.20 UI tests. Run the linked Thumb code and native V1.18 LVGL."""
+"""Offline FTTL F1.0 UI tests. Run the linked Thumb code and native V1.18 LVGL."""
 
 from struct import unpack_from
 
@@ -37,11 +37,12 @@ def about(image, expected):
         put(cpu, R + 0x152C + 8, english)
         run(cpu, L + 0x4F2B4, 0x0804AC0A)
         fmt = bytes(cpu.mem_read(cpu.reg_read(UC_ARM_REG_R1), 32)).split(b"\0")[0].decode()
-        label = fmt % (
+        args = (
             cpu.reg_read(UC_ARM_REG_R2),
             cpu.reg_read(UC_ARM_REG_R3),
             val(cpu, cpu.reg_read(UC_ARM_REG_SP)),
         )
+        label = fmt % args[:fmt.count("%d")]
         check(label == prefix + expected, ("body version", label, expected))
         labels.append(label)
     return labels
@@ -100,7 +101,7 @@ def factory_comparison(stock, images, screens):
 
     values = {"stock": about(stock, "V1.18"), "screens": {}}
     for profile, image in zip(("Photo", "Engineering"), images, strict=True):
-        values[profile] = about(image, "F1.20")
+        values[profile] = about(image, "F1.0")
     for wifi, modes in ((0, ("ttl", "m", "multi")), (4, ("ttl", "m"))):
         for mode, label in enumerate(modes):
             for zh in (True, False):

@@ -1,22 +1,23 @@
 [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **한국어**
 
-# Godox iT32 + X5 N · Nikon F80용 필름 TTL
+# Godox iT32 / iT32R + X5 N · Nikon F80용 필름 TTL
 
-**Film TTL · F1.20**　노출 중 F80이 보내는 신호로 발광을 멈춥니다. 카메라에 장착하거나 무선으로 사용할 때 모두 iT32에서 `FTTL`을 선택합니다.
+**F1.0 시험판**　카메라에 장착하거나 무선으로 사용할 때 모두 `FTTL`을 선택합니다. 노출 중 F80의 신호로 발광이 멈추면 화면에 직전 추정 광량, 제어 시간, 정지 이유가 표시됩니다. SET을 짧게 눌러 모델링 LED를 켜고 다이얼로 밝기를 조절하세요. SET을 다시 누르면 LED가 꺼지고 원래 화면으로 돌아갑니다.
+
+| 사각 헤드 iT32 | 원형 헤드 iT32R |
+| --- | --- |
+| 순정 V1.18 | 순정 V1.02 |
+| ![iT32 장착 시 발광 기록](assets/en-dock-camera.png) | ![iT32R 필름 화면](assets/round-dock.png) |
+| ![iT32 무선 광량 조절](assets/en-rx-plus.png) | ![iT32R 모델링 조명 설정](assets/round-led.png) |
+
+이 저장소에서는 이전 F1.20에 이어 두 모델의 버전 표기를 **F1.0**으로 통일했습니다. 펌웨어는 모델별로 다릅니다. X5 N은 기존과 같이 Photo **BB18**, Engineering **BB19**를 사용합니다. 이미지는 오프라인으로 재현한 화면입니다.
 
 > [!WARNING]
-> 사각 헤드 iT32 V1.18과 X5 N 전용 비공식 시험판입니다. 원형 헤드 iT32R은 지원하지 않습니다. 설치 시 플래시 펌웨어를 다시 쓰며 X5 N도 업데이트될 수 있습니다. 초기 시험판에서 대기 중 의도치 않은 연속 발광이 있었습니다. 테스트용 필름으로 확인하고 중요한 촬영에는 사용하지 마세요.
+> 두 모델 모두 F1.0은 시뮬레이션으로만 검증했습니다. 설치 시 플래시 펌웨어를 다시 쓰며 X5 N도 업데이트될 수 있습니다. 초기 시험판에서 대기 중 의도치 않은 연속 발광이 있었습니다. 테스트용 필름으로 확인하고 중요한 촬영에는 사용하지 마세요.
 
-[소스와 패치](https://github.com/TIMEKB/Godox-iT32-X5N-Nikon-F80-Film-TTL/releases/tag/F1.20) · [설치 방법](GUIDE.ko.md) · [검증 결과 및 알려진 문제](TESTING.ko.md)
+[F1.0 소스와 패치](https://github.com/TIMEKB/Godox-iT32-X5N-Nikon-F80-Film-TTL/releases/tag/F1.0) · [설치 방법](GUIDE.ko.md) · [검증 결과 및 알려진 문제](TESTING.ko.md)
 
-| 순정 V1.18 · TTL | F1.20 · 필름 TTL |
-| :--- | :--- |
-| ![순정 장착 화면](assets/en-stock-dock.png) | ![카메라 신호로 발광 정지](assets/en-dock-camera.png) |
-| 플래시 노출 보정과 촬영 거리 | 직전 추정 광량, 발광 시간, 정지 이유 |
-| ![순정 무선 수신 화면](assets/en-stock-rx.png) | ![무선 광량 조절](assets/en-rx-plus.png) |
-| 순정 무선 TTL | 카메라에 장착하고 촬영한 값을 기준으로 상한 조절 |
-
-<sub>펌웨어의 영어 화면을 오프라인에서 재현했습니다. TTL, M, Multi를 유지하며 FTTL은 일반 동조만 지원합니다.</sub>
+TTL, M, Multi를 유지하며 FTTL은 일반 동조만 지원합니다. 순정 펌웨어와 설치 도구는 별도로 준비하세요.
 
 ## 언제 빛을 측정하나요?
 

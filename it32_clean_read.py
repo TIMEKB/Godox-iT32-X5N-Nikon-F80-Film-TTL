@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only iT32 FTTL F1.20 USB monitor. A cached revision alone is not an upgrade receipt."""
+"""Read-only iT32 and iT32R FTTL F1.0 USB monitor. A cached revision alone is not an upgrade receipt."""
 
 import argparse
 import json
@@ -194,7 +194,7 @@ def rgb565_png(pixels, width, height):
             + chunk(b"IDAT", zlib.compress(scan)) + chunk(b"IEND", b""))
 
 
-TAGS = {b"F120\x05\x18\x00\x00": "Photo", b"F120\x05\x19\x01\x00": "Engineering"}
+TAGS = {b"F100\x05\x18\x00\x00": "Photo", b"F100\x05\x19\x01\x00": "Engineering"}
 GUARDS = ("B70", "B77", "B1C", "AE3", "ACA")
 COMMON = {0, 1, 0x107, 0x108, 0x10A, 0x10E, 0x111, 0x113, 0x114, 0x115}
 LAB = {*range(2, 9), *range(0x100, 0x107), 0x109, 0x10D, 0x110, 0x112, 0x116}
@@ -211,7 +211,7 @@ def rx_plan(word):
 def decode_status(p, *, revision):
     """FTR4. Read the actual RX limit separately from the last physical gate."""
     if len(p) != 64 or p[:4] != b"FTR4" or revision not in (0x18, 0x19) or p[4] != revision:
-        raise ValueError(f"需要方头 BB{revision:02X} 的 FTR4 回包")
+        raise ValueError(f"需要 BB{revision:02X} 的 FTR4 回包")
     bits = p[7]
     anchor, last, n, previous, armed, adc = struct.unpack_from("<IIIIHH", p, 8)
     next_cap, now_adc = struct.unpack_from("<HH", p, 60)
@@ -367,15 +367,17 @@ def rx_history(raw, total, shots):
 
 
 class Reader:
-    def __init__(self, dev, expected=None):
+    def __init__(self, dev, expected=None, *, round_body=False):
+        tags = {b"R100\x01\x18\x00\x00": "Photo", b"R100\x01\x19\x01\x00": "Engineering"} if round_body else TAGS
+        self.guards = ("B72", "B79", "B1E", "AE5", "ACC") if round_body else GUARDS
         self.dev = dev
         self.tag = None
         tag = self.page(0x114)
-        if tag not in TAGS or (expected and TAGS[tag] != expected):
-            raise ValueError("灯体身份不匹配，请检查 iT32 FTTL F1.20 版本和所选配置")
+        if tag not in tags or (expected and tags[tag] != expected):
+            raise ValueError("灯体身份不匹配，请检查型号、FTTL F1.0 版本和所选配置")
         self.tag = tag
         self.rev = tag[5]
-        self.profile = TAGS[tag]
+        self.profile = tags[tag]
 
     def ctrl_transfer(self, direction, op, selector, index, size, timeout=1200):
         allowed = (
@@ -441,6 +443,19 @@ class Reader:
     def snapshot(self):
         return self._snapshot()[0]
 
+    def _diagnostics(self):
+        info = status(self, idle=True, stop=True, revision=self.rev)
+        if self.tag[:4] == b"R100":
+            # BB19 on both models uses PA6 on the X5 N. Only the lamp side
+            # of the shared diagnostic protocol moved from PB15 to PB5.
+            names = dict(zip(GUARDS, self.guards, strict=True))
+            info["inhibits"] = [names[key] for key in info["inhibits"]]
+            info["last_pb5_inhibits"] = [names[key] for key in info.pop("last_pb15_inhibits")]
+            for record in (info, info["stop"]):
+                if "pb15_count" in record:
+                    record["pb5_count"] = record.pop("pb15_count")
+        return info
+
     def _snapshot(self):
         for _ in range(4):
             self.check()
@@ -452,7 +467,7 @@ class Reader:
             reference = read_power(self)
             boot = self.startup()
             details = (
-                status(self, idle=True, stop=True, revision=self.rev) if self.rev == 0x19 else None
+                self._diagnostics() if self.rev == 0x19 else None
             )
             live = self.live()
             z = self.state()
@@ -485,7 +500,7 @@ class Reader:
                 mode = "PROFILE ERROR"
             elif film == 1 and mode == "TTL":
                 mode = "FTTL" if match and not native & 0x10 else "FTTL OFF"
-            inhibit = [guard for n, guard in enumerate(GUARDS) if bits & (1 << n)]
+            inhibit = [guard for n, guard in enumerate(self.guards) if bits & (1 << n)]
             if film == 2:
                 inhibit.append("PROFILE ERROR")
             elif film == 1 and not (native & 3):
@@ -570,6 +585,40 @@ class Reader:
             return s
         raise ChangingSnapshot("采集期间闪光序号或热靴快照变化，未合并不同时刻的数据")
 
+    def _screen_frame(self, check_context):
+        def read(indices):
+            chunks = [self.page(0x8000 + i) for i in indices]
+            if any(len(chunk) != 64 for chunk in chunks):
+                raise ValueError("屏幕数据缺块")
+            return chunks
+
+        if not self.tag.startswith(b"R100"):
+            return b"".join(read(range(1720)))
+
+        # iT32R redraws the live RGB565 buffer while USB is reading it.
+        # Keep the animated battery bars in one vertical strip. Elsewhere
+        # reread one scanline at a time, spacing duplicate reads by 10 USB
+        # transfers so both don't land in the same transient clear.
+        columns = 10  # 320 pixels / 32 pixels per 64-byte transfer
+        top = 20 * columns
+        groups = [range(x, top, columns) for x in range(columns)]
+        groups.extend(range(i, i + columns) for i in range(top, 1720, columns))
+        tiles = [None] * 1720
+        for n, indices in enumerate(groups):
+            if n and n % 20 == 0:
+                check_context()
+            previous = read(indices)
+            for _ in range(8):
+                current = read(indices)
+                if current == previous:
+                    for i, data in zip(indices, current):
+                        tiles[i] = data
+                    break
+                previous = current
+            else:
+                raise ChangingSnapshot("屏幕局部持续变化，本次没有保存")
+        return b"".join(tiles)
+
     def screen(self, path):
         if self.rev != 0x19 or path.suffix.lower() != ".png":
             raise ValueError("仅工程版支持读屏，文件名须以 .png 结尾")
@@ -590,21 +639,23 @@ class Reader:
             return header[:8], self._key(state, self.page(0x113)), self.live()[3]
 
         initial = context()
-        frames = set()
-        for _ in range(3):
-            chunks = [self.page(0x8000 + i) for i in range(1720)]
-            if any(len(chunk) != 64 for chunk in chunks):
-                raise ValueError("屏幕数据缺块")
+
+        def check_context():
             if context() != initial:
                 raise ChangingSnapshot("读屏期间状态发生变化，本次没有保存")
-            frame = b"".join(chunks)
+
+        frames = set()
+        attempts = 4 if self.tag.startswith(b"R100") else 3
+        for _ in range(attempts):
+            frame = self._screen_frame(check_context)
+            check_context()
             if frame in frames:
                 png = rgb565_png(frame, 320, 172)
                 with path.open("xb") as f:
                     f.write(png)
                 return
             frames.add(frame)
-        raise ChangingSnapshot("三次读屏未取得两幅相同画面，本次没有保存")
+        raise ChangingSnapshot("多次读屏未取得两幅相同画面，本次没有保存")
 
 
 def confirmed(first, now):
@@ -662,8 +713,9 @@ def brief(s):
                 details += f"  微调 {trim / 3:+.1f} 档"
             details += f"  分体目标 {ref['rx_ceiling_us']} µs  备用定时器 {ref['rx_timer_us']} µs"
     fault = ",".join(s["inhibits"]) or "无"
+    model = "iT32R" if s.get("marker", "").startswith("52313030") else "iT32"
     return (
-        f"iT32 FTTL F1.20 {s['profile']}  X5 读数 BB{s['peer']:02X}  模式 {s['mode']}  "
+        f"{model} FTTL F1.0 {s['profile']}  X5 读数 BB{s['peer']:02X}  模式 {s['mode']}  "
         f"就绪 {int(s['ready'])}  拦截 {fault}  D0 {s['d0']}  E1 {s['e1']}  "
         f"C4/阶段1 {s['boot']['nikon_c4_stage1']}  已记录 {s['shots']} 发  上发 {end}{details}"
     )
@@ -772,7 +824,9 @@ def main():
     ap.add_argument("--profile", choices=tuple(TAGS.values()))
     ap.add_argument("--wait", type=int, default=0)
     ap.add_argument("--seconds", type=int, default=180)
+    ap.add_argument("--it32r", action="store_true", help="仅连接 iT32R 圆头 F1.0")
     args = ap.parse_args()
+    identity = ("iT32R Film Meter", "IT32RF01") if args.it32r else ("iT32 Film Meter", "IT32FM01")
     if args.fresh and not args.verify:
         ap.error("--fresh 只能配合 --verify")
     if not 0 <= args.wait <= 600 or not 15 <= args.seconds <= 3600:
@@ -785,15 +839,15 @@ def main():
         units = [
             d
             for d in usb.core.find(find_all=True, idVendor=0x1209, idProduct=1)
-            if (d.product, d.serial_number) == ("iT32 Film Meter", "IT32FM01")
+            if (d.product, d.serial_number) == identity
         ]
         if units or time.monotonic() >= limit:
             break
         time.sleep(0.6)
     if len(units) != 1:
-        raise SystemExit("需要一台正常启动的方头灯，未操作任何设备")
+        raise SystemExit("需要一台正常启动且型号匹配的灯，未操作任何设备")
     try:
-        reader = Reader(units[0], args.profile)
+        reader = Reader(units[0], args.profile, round_body=args.it32r)
         if args.verify:
             verify(reader, args.seconds, fresh=args.fresh)
         elif args.log:

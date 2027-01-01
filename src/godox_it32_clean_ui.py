@@ -1,4 +1,4 @@
-"""FTTL F1.20 square iT32 UI, journal and mounted FTTL reference."""
+"""FTTL F1.0 square iT32 UI, journal and mounted FTTL reference."""
 
 from contextlib import contextmanager
 from functools import lru_cache
@@ -225,7 +225,7 @@ def context(*, engineering):
 
     def apply_ui(image, *args, **kwargs):
         if kwargs.get("peer_revision") != revision or not kwargs.get("power_display"):
-            raise ValueError("wrong X5 revision or no power display for FTTL F1.20")
+            raise ValueError("wrong X5 revision or no power display for FTTL F1.0")
         # The new body owns every caption. Do not generate a second table
         # of 66 power strings or a stale low-resolution reader.
         kwargs["power_display"] = False
@@ -239,7 +239,7 @@ def context(*, engineering):
 
 
 @lru_cache(maxsize=2)
-def _entry(engineering):
+def _entry(engineering, transform=None):
     # Link a temporary prefix of symbol pointers below the executable slot.
     # The USB read trampoline is the first word at APP.
     names = (*EXPORTS, *(name for _, _, name, _ in HOOKS), "draw_fec", *(name for name, _, _ in FEC_INPUTS))
@@ -247,7 +247,12 @@ def _entry(engineering):
     prefix = ".word " + ", ".join(names) + "\n    b.w film_usb\n    b.w dock_width\n"
     asm = ASM.replace("@VECTORS@", prefix).replace(".popsection", FEC_THUNK + ".popsection")
     src = f"#define PEER_N {REVISIONS[engineering]}U\n"
-    src += '#include "' + str(Path(__file__).resolve().with_name("it32_clean_ui.c")) + '"\n'
+    file = Path(__file__).resolve().with_name("it32_clean_ui.c")
+    if transform is None:
+        src += f'#include "{file}"\n'
+    else:
+        src += transform(file.read_text()) + "\n"
+        asm = transform(asm)
     src += "__asm__(" + json.dumps(asm) + ");\n"
     with TemporaryDirectory() as directory:
         f = Path(directory) / "entry.c"
@@ -267,7 +272,7 @@ def symbols(image, *, engineering):
     """Offline replay entry points as file offsets. Bind them to these exact bytes."""
     code, lookup = _entry(engineering)
     if image[APP : APP + len(code)] != code:
-        raise ValueError("the linked FTTL F1.20 UI does not match this image")
+        raise ValueError("the linked FTTL F1.0 UI does not match this image")
     return dict(lookup)
 
 

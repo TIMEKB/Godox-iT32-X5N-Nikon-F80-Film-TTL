@@ -1,8 +1,8 @@
 [简体中文](GUIDE.md) · [English](GUIDE.en.md) · **日本語** · [한국어](GUIDE.ko.md)
 
-# Godox iT32 フィルム TTL · F1.20 導入ガイド
+# Godox iT32 / iT32R フィルム TTL · F1.0 導入ガイド
 
-対象は **純正 V1.18 の角型 iT32、X5 N、Nikon F80** の組み合わせです。丸型 iT32R は対象外です。神牛およびニコンとは関係のない個人プロジェクトです。先に[既知の問題](TESTING.ja.md)をご確認ください。
+**純正 V1.18 の角型 iT32** または **純正 V1.02 の丸型 iT32R** を X5 N と Nikon F80 に組み合わせます。表示はどちらも F1.0 ですが、ファームウェアは機種別です。非公式のプレビュー版で、検証はシミュレーションのみです。先に[既知の問題](TESTING.ja.md)をご確認ください。
 
 ## どちらを選ぶか
 
@@ -11,31 +11,59 @@
 | Photo 撮影版 | BB18 | 直前の 1 回、装着時の基準値、ワイヤレス発光の上限、X5 N の状態 |
 | Engineering 検証版 | BB19 | 直近 8 回、ワイヤレスのタイミング、装着時の接点記録、画面キャプチャー |
 
-撮影機能は同じです。旧パッチ F1.18 からは X5 N も更新します。F1.19 または F1.20 試作版と同じ種類を選んだ場合、X5 N のファイルは同一なので進捗バーが出ないことがあります。種類を変えると X5 N が更新される場合があります。灯体を純正に戻しても X5 N が元に戻る保証はありません。
+撮影操作は両版共通です。種類を変えると X5 N も更新される場合があります。灯体を純正に戻した際は X5 N のバージョンを別途ご確認ください。
 
 ## ファームウェアを生成する
 
-[リリースページ](https://github.com/TIMEKB/Godox-iT32-X5N-Nikon-F80-Film-TTL/releases/tag/F1.20)の `Godox-iT32-X5N-Nikon-F80-Film-TTL-F1.20-source.zip` を展開します。[Godox 公式サイト](https://www.godox.com/firmware-flash/)から **iT32 Firmware V1.18** を入手し、純正 ZIP を展開先のフォルダーに置きます。そこで Python 3.12 を使って次のコマンドを実行します。純正 BIN も入力に使えます。
+[F1.0 のソースと差分パッチ](https://github.com/TIMEKB/Godox-iT32-X5N-Nikon-F80-Film-TTL/releases/tag/F1.0)を展開します。[Godox 公式サイト](https://www.godox.com/firmware-flash/)から機種に合う純正 ZIP または BIN を入手し、プロジェクト直下に置きます。Python 3.12 でお使いの機種の例を実行します。`build` は純正ファイルを読み込み、`check` は生成した BIN を検証します。機種は自動判定されますが、`--model it32` または `--model it32r` で指定することもできます。
+
+**角型 iT32 · Photo**
 
 ```sh
 python3 fttl.py build Godox_iT32_V1.18.zip --profile photo
-python3 fttl.py check iT32_F1.20_Photo.bin --profile photo
+python3 fttl.py check iT32_F1.0_Photo.bin --profile photo
 ```
 
-検証版は 2 か所の `photo` を `engineering` に変更し、`iT32_F1.20_Engineering.bin` を検証します。生成ツールは標準ライブラリだけを使い、純正ファイル、内蔵の X5 N 用イメージ、生成ファイルの SHA-256 を確認します。既存ファイルは上書きしません。検証に失敗した場合は中止してください。
+**丸型 iT32R · Engineering**
+
+```sh
+python3 fttl.py build Godox_Firmware_iT32R_V1.02.zip --model it32r --profile engineering
+python3 fttl.py check iT32R_F1.0_Engineering.bin --model it32r --profile engineering
+```
+
+種類を変えるときは両コマンドの `--profile` と検証するファイル名を変更します。ほかの組み合わせでは `iT32_F1.0_Engineering.bin` または `iT32R_F1.0_Photo.bin` が生成されます。生成ツールは Python 標準ライブラリで純正ファイル、内蔵 X5 N イメージ、生成ファイルの SHA-256 を確認します。検証に失敗したら中止してください。純正ファームウェアと書き込みツールは付属しません。
 
 ## 書き込みと確認
 
 1. 十分に充電し、電源を切ります。X5 N と灯体は一体のままカメラから外し、人を避けて何もない壁に向けます。SET を押しながら USB を接続すると更新モードに入ります。
-2. [純正の手順](https://www.godox.com/firmware-flash/)では [Godox G3](https://www.godox.com.cn/firmware-G3/) 1.1 以降を使用します。改造版を G3 経由で実機に書き込む手順は未検証です。ファイルが拒否された場合は中止し、書き込み中は電源と USB 接続を維持してください。
-3. 完了後は USB を抜き、電源ボタンを長押しして起動します。X5 N の更新が始まったら完了を待ちます。機器情報に **F1.20** と表示されることを確認します。ファイル内部の機種名は純正のままです。
-4. 初回は試し発光せず、しばらく様子を見てください。意図しない発光、異常な発熱、異臭があれば電源を切ってケーブルを抜き、使用を中止してください。読み取り専用の確認には PyUSB と libusb をインストールし、USB を再接続します。検証版では `Photo` を `Engineering` に置き換えます。
+2. [お使いの機種の更新手順](https://www.godox.com/firmware-flash/)に従って [Godox G3](https://www.godox.com.cn/firmware-G3/) のバージョンを選び、生成ファイルの機種を確認します。改造版を G3 経由で実機に書き込む手順は未検証です。ファイルが拒否された場合は中止し、書き込み中は電源と USB 接続を維持してください。
+3. 完了後は USB を抜き、電源ボタンを長押しして起動します。X5 N の更新が始まったら完了を待ちます。機器情報に **F1.0** と表示されることを確認します。ファイル内部の機種名は純正のままです。
+4. 初回は試し発光せず、しばらく様子を見てください。意図しない発光、異常な発熱、異臭があれば電源を切ってケーブルを抜き、使用を中止してください。読み取り専用の確認には PyUSB と libusb をインストールし、USB を再接続します。
+
+次の例は上が角型 Photo、下が丸型 Engineering です。機種に合う 1 行だけを選び、種類を合わせて実行します。丸型には `--it32r` が必要です。
 
 ```sh
 python3 it32_clean_read.py --profile Photo --verify --fresh --seconds 180
+python3 it32_clean_read.py --it32r --profile Engineering --verify --fresh --seconds 180
 ```
 
-この読み取りツールは、漢字が欠けていた同名の F1.20 試作版を受け付けません。X5 N のバージョンは実際の応答で確認してください。進捗バーだけでは更新の成功を判断できません。
+X5 N のバージョンは実際の応答で確認します。進捗バーだけでは更新の成功を判断できません。
+
+## SET でモデリング LED を操作する
+
+| iT32R 装着時のホーム画面 | モデリング LED |
+| --- | --- |
+| ![フィルム表示](assets/round-dock.png) | ![モデリングライトと発光時消灯](assets/round-led.png) |
+
+操作は両機種の装着時と RX のホーム画面で共通です。図は丸型の画面をオフラインで再現したものです。
+
+1. **FTTL のホーム画面**で SET を短く押すと、前回の明るさで点灯します。そのままダイヤルで 1～10 段階に調整できます。電池残量が少ない場合は画面だけが開きます。
+2. 上の大きなボタンでモデリングライトと発光時消灯を個別に切り替えます。オレンジはオンです。下のバーをタッチしても明るさを調整できます。
+3. **LED 設定画面**で SET をもう一度短く押すと、消灯して元の画面に戻ります。バーに触れた後も 1 回で戻れます。
+
+**半押しや撮影でホーム画面に戻るときは、点灯設定と明るさを保持します。** 半押しで戻るには X5 N から新たな測光信号が必要です。測光中の半押しでは新しい信号が届かない場合があります。撮影で戻るには発光終了の新しい記録が必要です。シャッターを切るだけでは戻らない場合があります。発光時の消灯は純正の設定に従います。点灯したままホーム画面に戻ったときは、SET でもう一度設定画面を開けます。
+
+半押しと撮影で戻る動作は実機未確認です。以下の撮影例は角型の画面です。
 
 ## 撮影
 
@@ -68,7 +96,7 @@ TTL は撮影レンズを通した測光を指します。測光のタイミン�
 
 ![フィルム TTL とデジタル i-TTL の測光タイミング](assets/ttl-timing-ja.png)
 
-**F80 の標準 TTL 調光**では、X 接点で本発光が始まります。カメラはフィルム面からの反射光を積算し、必要な光量に達すると STOP を送ります。装着時は X5 N が同調線を解除し、iT32 が発光を停止します。焦点距離、絞り、ISO を先に灯体へ送る必要はありません。[ニコンのフィルム面測光の例](https://nij.nikon.com/products/lineup/slr/fm3a/features.html) · [F80 の仕様](https://nij.nikon.com/products/lineup/slr/f80df80s/spec.html)
+**F80 の標準 TTL 調光**では、X 接点で本発光が始まります。カメラはフィルム面からの反射光を積算し、必要な光量に達すると STOP を送ります。装着時は X5 N が同調線を解除し、灯体が発光を停止します。焦点距離、絞り、ISO を先に灯体へ送る必要はありません。[ニコンのフィルム面測光の例](https://nij.nikon.com/products/lineup/slr/fm3a/features.html) · [F80 の仕様](https://nij.nikon.com/products/lineup/slr/f80df80s/spec.html)
 
 **ニコンのデジタル i-TTL** はモニター発光を測光し、本発光の光量を事前に決めます。F80 でも対応するレンズとスピードライトで 3D-マルチ BL 調光を使うとモニター発光を行うため、予備発光の有無だけでは区別できません。[i-TTL の解説・英語](https://onlinemanual.nikonimglib.com/d7500/en/18_flash_photography_02.html) · [F80 使用説明書 80、88–89 ページ](https://nij.nikon.com/cms/support/manual/slr/F80_Jp_07.pdf#page=80)
 

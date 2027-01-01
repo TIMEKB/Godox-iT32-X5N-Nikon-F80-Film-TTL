@@ -1,22 +1,23 @@
 [简体中文](README.md) · **English** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-# Godox iT32 + X5 N · Film TTL for Nikon F80
+# Godox iT32 / iT32R + X5 N · Film TTL for Nikon F80
 
-**F1.20** lets the F80 stop the flash during exposure. Select `FTTL` on the iT32 for on-camera or wireless use.
+**F1.0 prerelease** · Select `FTTL` on camera or off camera. The F80 signals when to stop the flash during exposure. The screen shows the last output estimate, gate time and stop reason. Press SET to turn on the modeling LED, turn the dial to adjust brightness and press SET again to turn it off and return.
+
+| Rectangular iT32 | Round iT32R |
+| --- | --- |
+| Stock V1.18 | Stock V1.02 |
+| ![iT32 on-camera record](assets/en-dock-camera.png) | ![iT32R film display](assets/round-dock.png) |
+| ![iT32 wireless adjustment](assets/en-rx-plus.png) | ![iT32R modeling light controls](assets/round-led.png) |
+
+**F1.0** replaces the F1.20 name in this repository for both models. Each needs its own firmware. X5 N revisions remain **BB18** for Photo and **BB19** for Engineering. Screens are rendered offline.
 
 > [!WARNING]
-> Unofficial prerelease for the rectangular iT32 V1.18 and X5 N only. Excludes the round iT32R. Installation rewrites the flash and may update the X5 N. An early prototype fired repeatedly at idle. Use test film and avoid critical shoots.
+> F1.0 has only been tested in simulation on both models. Installation rewrites the flash and may update the X5 N. An early prototype fired repeatedly at idle. Use test film and avoid critical shoots.
 
-[Source and patches](https://github.com/TIMEKB/Godox-iT32-X5N-Nikon-F80-Film-TTL/releases/tag/F1.20) · [Installation](GUIDE.en.md) · [Tests and known issues](TESTING.en.md)
+[F1.0 source and patches](https://github.com/TIMEKB/Godox-iT32-X5N-Nikon-F80-Film-TTL/releases/tag/F1.0) · [Installation](GUIDE.en.md) · [Tests and known issues](TESTING.en.md)
 
-| Stock V1.18 · TTL | F1.20 · Film TTL |
-| :--- | :--- |
-| ![Stock on-camera screen](assets/en-stock-dock.png) | ![Camera stop](assets/en-dock-camera.png) |
-| Flash compensation and range | Last output estimate, duration and reason for stopping |
-| ![Stock receiver](assets/en-stock-rx.png) | ![Off-camera adjustment](assets/en-rx-plus.png) |
-| Standard wireless TTL | Adjust the limit based on the last on-camera shot |
-
-<sub>Screens rendered offline. TTL, M and Multi remain available. FTTL uses normal sync only.</sub>
+TTL, M and Multi remain available. FTTL uses normal sync only. Obtain stock firmware and the installer separately.
 
 ## When does the camera meter the flash?
 

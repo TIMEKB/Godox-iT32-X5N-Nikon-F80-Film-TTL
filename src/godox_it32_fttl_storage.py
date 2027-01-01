@@ -1,4 +1,4 @@
-"""Shared V1.18 helper for FTTL F1.20. Historical entry points omitted."""
+"""Shared V1.18 helper for FTTL F1.0. Historical entry points omitted."""
 from godox_it32_llvm import llvm_directory
 
 import tempfile
@@ -93,10 +93,9 @@ fttl_defaults:
 .ltorg
 """
 
-def apply_fttl_storage(image, llvm_dir=None, *, normal_sync=False):
-    from godox_it32_body_build import assemble, branch, replace_at, replace_once
+def storage_source(*, normal_sync=False):
+    from godox_it32_body_build import replace_once
 
-    tools = Path(llvm_dir) if llvm_dir else llvm_directory()
     source = STORAGE_ASM
     if normal_sync:
         # Normalize only a validated FTTL record. The final native serializer
@@ -144,6 +143,13 @@ def apply_fttl_storage(image, llvm_dir=None, *, normal_sync=False):
     ldr pc, =0x080147d9
 .ltorg
 """
+    return source
+
+def apply_fttl_storage(image, llvm_dir=None, *, normal_sync=False):
+    from godox_it32_body_build import assemble, branch, replace_at
+
+    tools = Path(llvm_dir) if llvm_dir else llvm_directory()
+    source = storage_source(normal_sync=normal_sync)
     with tempfile.TemporaryDirectory() as directory:
         code = assemble(source, tools, Path(directory))
     if len(code) > STORAGE_LIMIT - STORAGE_SLOT:

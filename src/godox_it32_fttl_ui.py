@@ -1,4 +1,4 @@
-"""Shared V1.18 helper for FTTL F1.20. Historical entry points omitted."""
+"""Shared V1.18 helper for FTTL F1.0. Historical entry points omitted."""
 from godox_it32_llvm import llvm_directory
 
 import struct
@@ -436,11 +436,10 @@ power_labels:
 {labels}
 """
 
-def apply_fttl_ui(image, llvm_dir=None, *, wireless_fttl=False, peer_revision=None,
+def picker_source(image=None, *, wireless_fttl=False, peer_revision=None,
                   normal_sync=False, power_display=False, exact_peer=False):
-    from godox_it32_body_build import assemble, branch, replace_at, replace_once
+    from godox_it32_body_build import replace_once
 
-    tools = Path(llvm_dir) if llvm_dir else llvm_directory()
     source = UI_ASM
     if wireless_fttl:
         from godox_it32_shoe_build import WIRELESS_FTTL_REVISION
@@ -467,6 +466,14 @@ active_caption:
         if not normal_sync:
             raise ValueError("power display requires the normal-sync FTTL build")
         source = add_power_display(source, image)
+    return source
+
+def apply_fttl_ui(image, llvm_dir=None, *, wireless_fttl=False, peer_revision=None,
+                  normal_sync=False, power_display=False, exact_peer=False):
+    from godox_it32_body_build import assemble, branch, replace_at
+
+    tools = Path(llvm_dir) if llvm_dir else llvm_directory()
+    source = picker_source(image, wireless_fttl=wireless_fttl, peer_revision=peer_revision, normal_sync=normal_sync, power_display=power_display, exact_peer=exact_peer)
     with tempfile.TemporaryDirectory() as directory:
         code = assemble(source, tools, Path(directory))
     if len(code) > UI_LIMIT - UI_SLOT:

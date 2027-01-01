@@ -1,5 +1,4 @@
 {
-  "compiler": "Homebrew clang version 20.1.8",
   "cross_profile": {
     "identical_pairs": 574,
     "rf_power": 277,
@@ -8,25 +7,14 @@
     "synthetic": true,
     "wired": 57
   },
-  "delta_checks": {
-    "includes_deltas_with_invalid_offsets": true,
-    "missing_final_newline_profiles": 2,
-    "normalised_crlf_profiles": 2,
-    "per_profile_changed_payload_bytes": [
-      51740,
-      56607
-    ],
-    "rejected": 55,
-    "round_trips": 2
-  },
   "factory_comparison": {
     "Engineering": [
-      "固件版本: F1.20",
-      "Version: F1.20"
+      "固件版本: F1.0",
+      "Version: F1.0"
     ],
     "Photo": [
-      "固件版本: F1.20",
-      "Version: F1.20"
+      "固件版本: F1.0",
+      "Version: F1.0"
     ],
     "screens": {
       "dock-m-en": "08935b09060c00e12cd03e83f746dcca30cf595416b6383f1ccb87153472c5c3",
@@ -47,402 +35,72 @@
   },
   "factory_sha256": "34667d1b2b9dabad7b368cd8c711ad56520b327eddf34e76273cef9985705dc2",
   "flashed": false,
-  "historical": {
-    "Engineering": {
-      "ack_parity": 192,
-      "archive": {
-        "BB12": {
-          "d0_ok": 5560,
-          "gate_timers": 0,
-          "pa0_starts": 0,
-          "rebuilt_frames": 5560
-        },
-        "before_identity": {
-          "d0_ok": 5560,
-          "gate_timers": 0,
-          "pa0_starts": 0,
-          "rebuilt_frames": 5560
-        },
-        "brand_only": {
-          "d0_ok": 5560,
-          "gate_timers": 0,
-          "pa0_starts": 0,
-          "rebuilt_frames": 5560
-        },
-        "busy_prefixes": 49
-      },
-      "boots": {
-        "BB12": {
-          "cases": 27,
-          "polls": {
-            "contacts": 0,
-            "d0": 80,
-            "e8": 0,
-            "starts": 0
-          },
-          "sent": [
-            "ok",
-            "late_pb15",
-            "early",
-            "late_c4"
-          ],
-          "starts": 0
-        },
-        "BB14": {
-          "cases": 27,
-          "polls": {
-            "contacts": 0,
-            "d0": 80,
-            "e8": 0,
-            "starts": 0
-          },
-          "sent": [
-            "ok",
-            "late_pb15",
-            "early",
-            "late_c4"
-          ],
-          "starts": 0
-        },
-        "BB15": {
-          "cases": 27,
-          "polls": {
-            "contacts": 0,
-            "d0": 80,
-            "e8": 0,
-            "starts": 0
-          },
-          "sent": [
-            "ok",
-            "late_pb15",
-            "early",
-            "late_c4"
-          ],
-          "starts": 0
-        },
-        "BB16": {
-          "cases": 27,
-          "polls": {
-            "contacts": 0,
-            "d0": 80,
-            "e8": 0,
-            "starts": 0
-          },
-          "sent": [
-            "ok",
-            "late_pb15",
-            "early",
-            "late_c4"
-          ],
-          "starts": 0
-        },
-        "BB17": {
-          "cases": 27,
-          "polls": {
-            "contacts": 0,
-            "d0": 80,
-            "e8": 0,
-            "starts": 0
-          },
-          "sent": [
-            "ok",
-            "late_pb15",
-            "early",
-            "late_c4"
-          ],
-          "starts": 0
-        },
-        "BB18": {
-          "cases": 27,
-          "polls": {
-            "contacts": 0,
-            "d0": 80,
-            "e8": 0,
-            "starts": 0
-          },
-          "sent": [
-            "ok",
-            "late_pb15",
-            "early",
-            "late_c4"
-          ],
-          "starts": 0
-        },
-        "BB19": {
-          "cases": 27,
-          "polls": {
-            "contacts": 800,
-            "d0": 1600,
-            "e8": 805,
-            "starts": 0
-          },
-          "sent": [],
-          "starts": 0
-        }
-      },
-      "gate_check": {
-        "model_entry": 1,
-        "pa0_starts": 0,
-        "pb15_entry": 1
-      },
-      "power_exchange": 5,
-      "power_keys": 16,
-      "reject": {
-        "one_bit_errors": 24,
-        "pa0_starts": 0,
-        "tags": 256,
-        "timeout_after_prefix": 24
-      }
-    },
-    "Photo": {
-      "ack_parity": 192,
-      "archive": {
-        "BB12": {
-          "d0_ok": 5560,
-          "gate_timers": 0,
-          "pa0_starts": 0,
-          "rebuilt_frames": 5560
-        },
-        "before_identity": {
-          "d0_ok": 5560,
-          "gate_timers": 0,
-          "pa0_starts": 0,
-          "rebuilt_frames": 5560
-        },
-        "brand_only": {
-          "d0_ok": 5560,
-          "gate_timers": 0,
-          "pa0_starts": 0,
-          "rebuilt_frames": 5560
-        },
-        "busy_prefixes": 49
-      },
-      "boots": {
-        "BB12": {
-          "cases": 27,
-          "polls": {
-            "contacts": 0,
-            "d0": 80,
-            "e8": 0,
-            "starts": 0
-          },
-          "sent": [
-            "ok",
-            "late_pb15",
-            "early",
-            "late_c4"
-          ],
-          "starts": 0
-        },
-        "BB14": {
-          "cases": 27,
-          "polls": {
-            "contacts": 0,
-            "d0": 80,
-            "e8": 0,
-            "starts": 0
-          },
-          "sent": [
-            "ok",
-            "late_pb15",
-            "early",
-            "late_c4"
-          ],
-          "starts": 0
-        },
-        "BB15": {
-          "cases": 27,
-          "polls": {
-            "contacts": 0,
-            "d0": 80,
-            "e8": 0,
-            "starts": 0
-          },
-          "sent": [
-            "ok",
-            "late_pb15",
-            "early",
-            "late_c4"
-          ],
-          "starts": 0
-        },
-        "BB16": {
-          "cases": 27,
-          "polls": {
-            "contacts": 0,
-            "d0": 80,
-            "e8": 0,
-            "starts": 0
-          },
-          "sent": [
-            "ok",
-            "late_pb15",
-            "early",
-            "late_c4"
-          ],
-          "starts": 0
-        },
-        "BB17": {
-          "cases": 27,
-          "polls": {
-            "contacts": 0,
-            "d0": 80,
-            "e8": 0,
-            "starts": 0
-          },
-          "sent": [
-            "ok",
-            "late_pb15",
-            "early",
-            "late_c4"
-          ],
-          "starts": 0
-        },
-        "BB18": {
-          "cases": 27,
-          "polls": {
-            "contacts": 1600,
-            "d0": 1600,
-            "e8": 1600,
-            "starts": 0
-          },
-          "sent": [],
-          "starts": 0
-        },
-        "BB19": {
-          "cases": 27,
-          "polls": {
-            "contacts": 0,
-            "d0": 80,
-            "e8": 0,
-            "starts": 0
-          },
-          "sent": [
-            "ok",
-            "late_pb15",
-            "early",
-            "late_c4"
-          ],
-          "starts": 0
-        }
-      },
-      "gate_check": {
-        "model_entry": 1,
-        "pa0_starts": 0,
-        "pb15_entry": 1
-      },
-      "power_exchange": 5,
-      "power_keys": 16,
-      "reject": {
-        "one_bit_errors": 24,
-        "pa0_starts": 0,
-        "tags": 256,
-        "timeout_after_prefix": 24
-      }
-    },
-    "boot_cases": [
-      "ok",
-      "pa15",
-      "no_c4",
-      "late_pb15",
-      "early",
-      "late_c4",
-      "bad_c4",
-      "bad_crc",
-      "missed",
-      "continued",
-      "interference",
-      "changed",
-      "select",
-      "gate_on",
-      "power_lost",
-      "nod0",
-      "key",
-      "usb",
-      "inhibit",
-      "failed_bb",
-      "foreign",
-      "wrong_brand",
-      "drive",
-      "active",
-      "busy",
-      "bad_image",
-      "lost_ack"
-    ],
-    "boot_combinations": 378,
-    "event_source": "reconstructed BB12 contact records, not new captures",
-    "historical_baseline": {
-      "frames": 32,
-      "name": "iT32_V1.18_FTTLA-BB14-RC3.bin",
-      "replay_sets": 84,
-      "reproduced": [
-        "bad_status",
-        "compensation",
-        "coverage",
-        "crc",
-        "labels",
-        "mixed",
-        "reference",
-        "rf_high",
-        "wake_hold"
-      ],
-      "sha256": "7f974c3ca2a584d425e158e16f78a9b6b586a8adf44dffcd8929db61628e8373"
-    },
-    "settings_migration": {
-      "cases": 120,
-      "locked_roundtrips": 36,
-      "modes": [
-        "auto",
-        "film",
-        "TTL",
-        "M",
-        "Multi"
-      ],
-      "old_peer_inherited": false,
-      "reread_after_save": true,
-      "versions": [
-        "BB14 RC3",
-        "BB15 Photo v1",
-        "BB15 Engineering v1"
-      ]
-    },
-    "source_events": 5560,
-    "v4_upgrade": {
-      "cases": 48,
-      "photo_example": "simulated v4 D4 record, not a new shot",
-      "prior_sha256": [
-        "b2712a978e2bd20bad58c5780684fe7628ada85a8632058ff7c09c1a5dafd892",
-        "b0a2a3a7b468bb3489a9e2c98e8b8e9a72e8319c77cc8f574aee6dd4666e4698"
-      ],
-      "reboots_per_case": 2,
-      "retained_gate_example_us": 104.7,
-      "same_profile_shoe_unchanged": false,
-      "transient_trim_peer_merit_cleared": true,
-      "x5_deltas": "version x2 and finite wired/radio budgets only"
-    }
-  },
   "model": "iT32 square + X5 N",
   "physical_tests": false,
   "profiles": {
     "Engineering": {
-      "filename": "iT32_F1.20_Engineering.bin",
+      "filename": "iT32_F1.0_Engineering.bin",
       "layout": {
         "diff_bytes": {
-          "000000..090273": 283,
-          "090274..09ffff": 52911,
+          "000000..090273": 316,
+          "090274..09ffff": 54141,
           "0a0000..0a7263": 52,
           "0a7264..0a7fff": 3361,
           "0a8000..0e0fff": 0,
           "0e1000..0e100f": 16,
           "0e1010..0e1027": 0
         },
-        "diff_total": 56623,
+        "diff_total": 57886,
         "image_size": 921640,
         "internal_label": "iT32_V1.18.bin",
         "lamp_heap": 264,
-        "sha256": "8b6849e0620e20c4a1fd77f48d07137a8a35d6e005313481ddbf2b7c0c135cda",
+        "sha256": "ec73a21be628c6c1402fd7ae74e7d09a07a87838624489ad8ee436a64f8a21fb",
         "x5_heap": 208,
         "x5_sha256": "e5739d0e4cdccf64bb6245737753bb6b8c1702a735e3c53007e7ba3163fb7d08"
+      },
+      "led": {
+        "dock": {
+          "dac_1_to_10": [
+            55,
+            60,
+            65,
+            70,
+            75,
+            80,
+            85,
+            90,
+            95,
+            100
+          ],
+          "half_keeps_light": true,
+          "low_battery_stop": true,
+          "reopened_level": 2,
+          "set_off": true,
+          "shot_keeps_light": true,
+          "stale_and_held_ignored": true
+        },
+        "low": true,
+        "rx": {
+          "dac_1_to_10": [
+            55,
+            60,
+            65,
+            70,
+            75,
+            80,
+            85,
+            90,
+            95,
+            100
+          ],
+          "half_keeps_light": true,
+          "low_battery_stop": true,
+          "reopened_level": 2,
+          "set_off": true,
+          "shot_keeps_light": true,
+          "stale_and_held_ignored": true
+        },
+        "ttl": true
       },
       "radio": {
         "arm_bits": true,
@@ -681,11 +339,12 @@
         "boot_peer_cases": 26,
         "c4_frames": 4,
         "history_depth": 8,
-        "identity": "4631323005190100",
+        "identity": "4631303005190100",
         "lcd_tiles": 1720,
         "spi_pages": 5,
         "wired_wake": 1
       },
+      "sha256": "ec73a21be628c6c1402fd7ae74e7d09a07a87838624489ad8ee436a64f8a21fb",
       "shoe": {
         "free_flash": 64,
         "heap": 208,
@@ -796,24 +455,68 @@
       "x5": "BB19"
     },
     "Photo": {
-      "filename": "iT32_F1.20_Photo.bin",
+      "filename": "iT32_F1.0_Photo.bin",
       "layout": {
         "diff_bytes": {
-          "000000..090273": 272,
-          "090274..09ffff": 49598,
+          "000000..090273": 305,
+          "090274..09ffff": 50828,
           "0a0000..0a7263": 41,
           "0a7264..0a7fff": 1829,
           "0a8000..0e0fff": 0,
           "0e1000..0e100f": 16,
           "0e1010..0e1027": 0
         },
-        "diff_total": 51756,
+        "diff_total": 53019,
         "image_size": 921640,
         "internal_label": "iT32_V1.18.bin",
         "lamp_heap": 264,
-        "sha256": "cd71d7b53bdddc0ce59c326e9803435c7fe83adc7725e138490597665c9fec94",
+        "sha256": "609f3f24789daf03efc01241efd3a604ae412fc3e1dfd2d9e18eaef5b214473b",
         "x5_heap": 440,
         "x5_sha256": "494b5abfe7935a3a3284f8fe6ff60e7d3bfd2b708b65f307a839a0546a965306"
+      },
+      "led": {
+        "dock": {
+          "dac_1_to_10": [
+            55,
+            60,
+            65,
+            70,
+            75,
+            80,
+            85,
+            90,
+            95,
+            100
+          ],
+          "half_keeps_light": true,
+          "low_battery_stop": true,
+          "reopened_level": 2,
+          "set_off": true,
+          "shot_keeps_light": true,
+          "stale_and_held_ignored": true
+        },
+        "low": true,
+        "rx": {
+          "dac_1_to_10": [
+            55,
+            60,
+            65,
+            70,
+            75,
+            80,
+            85,
+            90,
+            95,
+            100
+          ],
+          "half_keeps_light": true,
+          "low_battery_stop": true,
+          "reopened_level": 2,
+          "set_off": true,
+          "shot_keeps_light": true,
+          "stale_and_held_ignored": true
+        },
+        "ttl": true
       },
       "radio": {
         "arm_bits": true,
@@ -1046,11 +749,12 @@
         "boot_peer_cases": 26,
         "c4_frames": 4,
         "history_depth": 1,
-        "identity": "4631323005180000",
+        "identity": "4631303005180000",
         "lcd_tiles": 0,
         "spi_pages": 0,
         "wired_wake": 1
       },
+      "sha256": "609f3f24789daf03efc01241efd3a604ae412fc3e1dfd2d9e18eaef5b214473b",
       "shoe": {
         "free_flash": 1644,
         "heap": 440,
@@ -1162,7 +866,7 @@
     }
   },
   "read_device": false,
-  "release": "Godox iT32 Film TTL F1.20",
+  "release": "Godox iT32 Film TTL F1.0",
   "reproducible_builds_per_profile": 2,
   "same_lvgl_frames": {
     "dock-adjusted": "cba7146f67bf28abf09f8dba7ae549722c5f6267975f0a4754bf51a2ed31e925",
@@ -1273,7 +977,7 @@
   "scope": "offline only: native ARM/Thumb instructions and simulated endpoints",
   "tools": {
     "capstone": "5.0.7",
-    "python": "3.12.11",
+    "python": "3.13.12",
     "unicorn": "2.1.4"
   }
 }

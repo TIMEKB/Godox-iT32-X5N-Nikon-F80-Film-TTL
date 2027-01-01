@@ -1,12 +1,12 @@
 [简体中文](TESTING.md) · **English** · [日本語](TESTING.ja.md) · [한국어](TESTING.ko.md)
 
-# iT32 Film TTL · F1.20 validation and limitations
+# iT32 / iT32R Film TTL · F1.0 validation and limitations
 
-**Prerelease.** Both builds with the glyph fix passed offline replay. The hardware observations below come from the earlier F1.20 Engineering build. Screenshots are firmware renders with sample inputs.
+**Prerelease.** F1.0 replaces the previous F1.20 name on both models. The rectangular iT32 uses stock V1.18 and the round iT32R uses stock V1.02. Testing for both profiles on both models is limited to simulation. The examples below are offline renders of the rectangular iT32 with sample values. Exposure on film remains unverified.
 
 ## Changes from stock
 
-| Feature | Stock V1.18 | F1.20 |
+| Feature | Stock V1.18 / V1.02 | F1.0 |
 | --- | --- | --- |
 | Modes | TTL, M, Multi | Retains all three and adds FTTL |
 | On camera | Compensation and distance range | X5 N relays F80 cutoff. The screen shows estimated output, gate time and stop reason |
@@ -16,7 +16,7 @@
 
 ### Full output and the time limit
 
-The F1.18 patch used limits of 1,000 µs on camera and 950 µs off camera. F1.20 keeps the F1.19 timing model. It uses the stock manual 1/1 table and the capacitor reading before each shot. The limit is typically **3,500 µs**, up to **4,272 µs**. The X5 N also waits longer for STOP. Actual gate time includes processing overhead and may run slightly longer. Optical duration requires a separate measurement.
+On the rectangular iT32, the stock manual 1/1 table and the capacitor reading before each shot set the limit. It is typically **3,500 µs**, up to **4,272 µs**. Actual gate time includes processing overhead and may run slightly longer. Optical duration requires a separate measurement.
 
 | Early cutoff | Full duration |
 | --- | --- |
@@ -25,29 +25,36 @@ The F1.18 patch used limits of 1,000 µs on camera and 950 µs off camera. F1.20
 
 The top row shows the 1/1 boundary on camera. The lower row shows wireless results. At full duration, **Max duration** takes priority. The raw USB record preserves the stop reason. Radio latency and light placement affect exposure.
 
-### Missing character in the Chinese FTTL OFF message
+### USB identities · F1.0
 
-![Unpaired receiver screen in English](assets/en-rx-pair-x5-n.png)
+| USB | Photo · BB18 | Engineering · BB19 |
+| --- | --- | --- |
+| iT32 · F100 | `4631303005180000` | `4631303005190100` |
+| iT32R · R100 | `5231303001180000` | `5231303001190100` |
 
-The 20 px Chinese font now includes 停. Only font data, USB identity and the file checksum changed from the earlier F1.20 test build. Flash control code and the X5 N images are identical. USB identifiers are `4631323005180000` for Photo and `4631323005190100` for Engineering.
+Both profiles support the LED shortcut. Engineering also supports screen capture over USB.
 
 ## Evidence and known issues
 
-- The [offline report](OFFLINE.json) includes two builds per profile, 104 paired Chinese and English screens, 10 stock screen comparisons, 574 cross-profile cutoff cases, 378 startup combinations and 55 rejected inputs. Historical migration tests use local older samples.
-- The earlier Engineering build reported BB19 and six shots, three with 3,528.1 µs gates. On the last shot PA6 was observed 192 µs after X sync. The gate was 110.1 µs. The two clocks start at different events. In wireless use the flash USB connection cannot reconstruct each remote contact waveform.
-- **Known issue**　With the F80 powered on and untouched, the X5 N requested a screen wake. No new X sync or flash was recorded for that event. Without the original waveform its cause remains open. A much earlier BB14 RC1 and BB12 pairing fired repeatedly at idle.
-- The final files have yet to be installed on hardware. G3 installation, the first battery-only shot after screen sleep, exposure on film in both configurations, battery life and rollback of both units still need testing. Avoid critical shoots.
+- **F1.0 offline reports** · [Rectangular iT32](OFFLINE.json) · [Round iT32R](OFFLINE-iT32R.json). Check the file and replay results for your model. The USB identifier distinguishes the flash and profile. Confirm the X5 N revision from its own reply.
+- **Earlier iT32R hardware test** · F1.20 Film LED2 Engineering with an X5 N reporting BB19. A short SET press opened the LED page from FTTL, the dial adjusted brightness and a second short press turned off the light and returned home. The flash count stayed at zero.
+- **Hardware tests pending for F1.0** · Both models need checks of page dismissal and LED retention after a half-press or shot. A half-press needs a fresh X5 N metering signal, which may be absent during ongoing metering. A shot needs a completed flash record. Stock flash blanking remains independent. G3 installation, the first battery-only shot after screen sleep, on-camera and wireless exposure on film, battery life and rollback of both units also remain unverified.
+- **Earlier iT32 issue**　With the F80 powered on and untouched, the X5 N requested a screen wake. No new X sync or flash was recorded for that event. Without the original waveform its cause remains open. A much earlier BB14 RC1 and BB12 pairing fired repeatedly at idle.
 
 ## Reproduce the build
 
-Use Python 3.12 and LLVM 20.1.8. Point `LLVM_BIN` to that version’s bin directory. Put the stock ZIP at the project root and use an empty output directory. Replay does not access USB.
+Use Python 3.12 and LLVM 20.1.8. Point `LLVM_BIN` at that version’s bin directory. Place both stock ZIPs in the project root. The tests require existing empty output directories `square` and `round`. Replay does not access USB.
 
 ```sh
 python3 -m pip install -r requirements.txt
-mkdir verified
-python3 -B src/godox_it32_clean_test.py --factory Godox_iT32_V1.18.zip --output verified
-python3 fttl.py check verified/iT32_F1.20_Photo.bin --profile photo
-python3 fttl.py check verified/iT32_F1.20_Engineering.bin --profile engineering
+python3 src/godox_fttl_package_test.py --it32 Godox_iT32_V1.18.zip --it32r Godox_Firmware_iT32R_V1.02.zip
+mkdir square round
+python3 src/godox_it32_clean_test.py --factory Godox_iT32_V1.18.zip --output square
+python3 src/godox_it32r_fttl_test.py --stock Godox_Firmware_iT32R_V1.02.zip --output round
+python3 fttl.py check square/iT32_F1.0_Photo.bin --profile photo
+python3 fttl.py check square/iT32_F1.0_Engineering.bin --profile engineering
+python3 fttl.py check round/iT32R_F1.0_Photo.bin --profile photo
+python3 fttl.py check round/iT32R_F1.0_Engineering.bin --profile engineering
 ```
 
 The repository distributes source, patches, documentation and reports. Obtain stock firmware and an installer separately. Generate the BIN locally. [Font license](FONT-LICENSE.txt) · [Home](README.en.md) · [Guide](GUIDE.en.md)

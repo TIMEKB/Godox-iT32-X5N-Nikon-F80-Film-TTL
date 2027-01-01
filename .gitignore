@@ -18,6 +18,10 @@
 !/src/*.c
 !/src/*.h
 !/src/it32_clean_glyphs.txt
+!/src/it32r_pixel_glyphs.txt
+!/src/round-photo.patch.txt
+!/src/round-engineering.patch.txt
+!/OFFLINE-iT32R.json
 !/src/photo.patch.txt
 !/src/engineering.patch.txt
 .DS_Store

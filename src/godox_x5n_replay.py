@@ -1,4 +1,4 @@
-"""Shared V1.18 helper for FTTL F1.20. Historical entry points omitted."""
+"""Shared V1.18 helper for FTTL F1.0. Historical entry points omitted."""
 
 
 from struct import unpack_from
@@ -47,13 +47,15 @@ def table(cpu):
 
 class Link:
     """Connect GPIO register writes to a second MCU, at byte boundaries only."""
-    def __init__(self, cpu, main, flip=False, *, initialize_lamp=False):
+    def __init__(self, cpu, main, flip=False, *, initialize_lamp=False, round_body=False):
         self.lamp = board(L, main)
         if initialize_lamp:
             self.lamp.mem_map(0x10000000, 0x10000)  # CCM cleared by the scatter loader
             run(self.lamp, L+0x188, L+0x262)
-        put(self.lamp, R+0x1638, 0x40003800, 4)
-        put(self.lamp, 0x40003808, 2, 4)  # SPI transmit buffer ready
+        spi,handle,self.receiver = ((0x40013000,0x167c,L+0x1c970) if round_body else
+                                    (0x40003800,0x1638,L+0x1c9b8))
+        put(self.lamp, R+handle, spi, 4)
+        put(self.lamp, spi+8, 2, 4)  # SPI transmit buffer ready
         put(self.lamp, R+0x9ec+6, 1)       # avoid unrelated wake-up path
         put(self.lamp, R+0x9ec+0x17, 1)  # allow BA to choose the brand
         self.transactions = []
@@ -63,7 +65,7 @@ class Link:
         self.pb7 = []
         self.flag = self.shift = self.bit = self.rx = self.dat = 0
         self.flip_bit = lambda frame: flip and len(frame) == 9
-        self.lamp.hook_add(UC_HOOK_MEM_WRITE, self.reply, begin=0x4000380c, end=0x4000380c)
+        self.lamp.hook_add(UC_HOOK_MEM_WRITE, self.reply, begin=spi+12, end=spi+12)
         cpu.hook_add(UC_HOOK_MEM_WRITE, self.write, begin=A, end=B+0x28)
         cpu.hook_add(UC_HOOK_MEM_READ, self.read, begin=B+0x10, end=B+0x10)
 
@@ -98,7 +100,7 @@ class Link:
             self.frame.append(self.shift)
             byte = self.shift ^ int(self.flip_bit(self.frame))
             self.lamp.reg_write(UC_ARM_REG_R0, byte)
-            run(self.lamp, L+0x1c9b8)
+            run(self.lamp, self.receiver)
 
     def read(self, cpu, access, addr, size, val, ctx):
         if self.flag:
@@ -111,9 +113,9 @@ class Link:
             put(cpu, addr, 1 | (bit << 5), 4)
             self.rx += 1
 
-def replay(raw, main, data, flip=False, *, initialize_lamp=False):
+def replay(raw, main, data, flip=False, *, initialize_lamp=False, round_body=False):
     u = shoe(raw)
-    link = Link(u, main, flip, initialize_lamp=initialize_lamp)
+    link = Link(u, main, flip, initialize_lamp=initialize_lamp, round_body=round_body)
     put(u, B+0x10, 1, 4)  # PB0 ready
     put(u, R+0x143, 1)
     put(u, R+0x137, 1)

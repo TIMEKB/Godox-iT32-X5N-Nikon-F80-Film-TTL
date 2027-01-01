@@ -1,4 +1,4 @@
-"""F1.20 square-body telemetry profiles. This module builds bytes in memory only."""
+"""F1.0 square-body telemetry profiles. This module builds bytes in memory only."""
 
 from contextlib import contextmanager
 from dataclasses import dataclass

@@ -1,4 +1,4 @@
-"""Offline builder for FTTL F1.20. No live device operations."""
+"""Offline builder for FTTL F1.0. No live device operations."""
 
 from contextlib import ExitStack, redirect_stdout
 from functools import partial
@@ -43,7 +43,7 @@ def pinned(image, *, engineering):
     if type(engineering) is not bool:
         raise ValueError("select Photo or Engineering")
     targets.check_image(image, engineering=engineering)
-    return targets.RELEASE.replace(".", "").encode("ascii") + bytes((5, REV[engineering], engineering, 0))
+    return b"F100" + bytes((5, REV[engineering], engineering, 0))
 
 
 def factory(archive=kit.FACTORY_PACKAGE):
@@ -136,6 +136,10 @@ DEVICE_INFO = (
 )
 
 
+def version_format(fmt):
+    return fmt.replace(b"V%d.%d%d", b"F%d.%d\0\0")
+
+
 def cold_start(image, rev):
     # The new boot veneer consumes the native sample from r1. A fast BB reply
     # still requires a verified BB frame, Nikon, phase 1 and both guards clear.
@@ -180,12 +184,11 @@ eligible_bb:""",
     # Preserve RC3's early exit from Nikon modelling flash. Normal Multi is separate.
     before = bytes.fromhex("012800f03e81022818bfbde8f09f288820f00800")
     replace_at(out, 0x21B1E, before, before[:8] + b"\x00\xbf" + before[10:])
-    # F1.20: the old formatter derived both major and tens from r3 = 1.
-    # Feed the three digits separately. Keep G3 model and vendor trailer.
+    # Pass 1 and 0 to the two-field About format. The factory trailer is unchanged.
     replace_at(out, 0x4F2B6, bytes.fromhex("08214ff00103305c1a46"),
-               bytes.fromhex("00214ff00203305c0122"))
+               bytes.fromhex("00214ff00003305c0122"))
     for offset, fmt in DEVICE_INFO:
-        replace_at(out, offset, fmt, fmt.replace(b"V%", b"F%"))
+        replace_at(out, offset, fmt, version_format(fmt))
     replace_at(out, cold.START, b"\xff" * len(code), code)
     branch(out, 0x49B82, cold.START, "47f053fb00bf00bf00bf")
     branch(out, 0x1CCB6, cold.START + 4, "73f093fe00bf", link=False)
@@ -230,7 +233,11 @@ def build(stock, *, engineering):
         stack.enter_context(patch.object(split, "apply_split_fttl_body", rx.apply))
         image = kit.build(stock=stock, quiet_idle=True)
         image = ui.apply(image, engineering=engineering)
-        image = cold_start(image, rev)
+        from godox_it32_film_led import install_led_shortcut
+        led = bytearray(cold_start(image, rev))
+        install_led_shortcut(led, rev)
+        led[targets.CUT:targets.CUT + 16] = md5(led[:targets.CUT]).digest()
+        image = bytes(led)
     validate(image, stock, engineering=engineering)
     return image
 
@@ -254,10 +261,8 @@ def validate(image, stock, *, engineering):
     if image[body.HEAP_BASE_LITERAL : body.HEAP_BASE_LITERAL + 4] != pack("<I", ui.HEAP):
         raise ValueError("incorrect lamp heap boundary")
     for offset, fmt in DEVICE_INFO:
-        if stock[offset : offset + len(fmt)] != fmt or image[offset : offset + len(fmt)] != fmt.replace(
-            b"V%", b"F%"
-        ):
+        if stock[offset : offset + len(fmt)] != fmt or image[offset : offset + len(fmt)] != version_format(fmt):
             raise ValueError("body About panel version changed")
-    if image[0x4F2B6:0x4F2C0] != bytes.fromhex("00214ff00203305c0122"):
-        raise ValueError("unexpected F1.20 About digits")
+    if image[0x4F2B6:0x4F2C0] != bytes.fromhex("00214ff00003305c0122"):
+        raise ValueError("unexpected F1.0 About digits")
     ui.symbols(image, engineering=engineering)

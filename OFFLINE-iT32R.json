@@ -1,0 +1,2435 @@
+{
+  "baseline": "iT32R_V1.02.bin",
+  "sha256": "42292e1dc1b80e85564af0d586e7eab08a2c671a1c4a756e5d561f5b1a4ddb13",
+  "release": "iT32R Film TTL F1.0",
+  "physical_tests": false,
+  "method": "Cortex-M4 instruction replay with synthetic inputs, GPIO, clocks, SPI, LCD and USB. No device writes or physical tests.",
+  "stock_rejections": 2,
+  "stock_gpio": {
+    "synthetic": true,
+    "physical": false,
+    "adc": {
+      "channels": [
+        0,
+        1,
+        6,
+        10,
+        13,
+        14
+      ],
+      "filtered_ad6_to_ae0": [
+        666,
+        222,
+        333,
+        555,
+        111,
+        444
+      ],
+      "pa0_switch_poll": 41,
+      "pc4_initial_ready": {
+        "447": false,
+        "448": true
+      }
+    },
+    "usb": {
+      "pa4_debounce_polls": 25,
+      "active_poll": 10,
+      "pa1_0_570": [
+        "PC2=0",
+        "ms:2",
+        "PA2=0",
+        "ms:3",
+        "PA2=1"
+      ],
+      "pa1_571_620": [
+        "PC2=1",
+        "PA2=1"
+      ],
+      "pc3_inhibit_states": [
+        1,
+        4,
+        5,
+        6
+      ]
+    },
+    "initial_battery_levels": {
+      "battery": [
+        749,
+        789,
+        818
+      ],
+      "usb": [
+        798,
+        827,
+        860
+      ]
+    },
+    "low_battery": {
+      "condition": "Synthetic fixed PA1, normal PC3, no idle timeout, USB already present or battery only",
+      "usb_polls_checked": [
+        10,
+        260,
+        510
+      ],
+      "pa1_raw": {
+        "3091": {
+          "filtered": 772,
+          "battery": {
+            "initial_bars": 1,
+            "low": false,
+            "polls": 25,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=1",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": false,
+            "polls": 510,
+            "shutdown_requested": false
+          }
+        },
+        "3054": {
+          "filtered": 763,
+          "battery": {
+            "initial_bars": 1,
+            "low": false,
+            "polls": 25,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=1",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": false,
+            "polls": 510,
+            "shutdown_requested": false
+          }
+        },
+        "3038": {
+          "filtered": 759,
+          "battery": {
+            "initial_bars": 1,
+            "low": false,
+            "polls": 25,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=1",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": false,
+            "polls": 510,
+            "shutdown_requested": false
+          }
+        },
+        "2932": {
+          "filtered": 733,
+          "battery": {
+            "initial_bars": 0,
+            "low": false,
+            "polls": 25,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=1",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 510,
+            "shutdown_requested": false
+          }
+        },
+        "2915": {
+          "filtered": 728,
+          "battery": {
+            "initial_bars": 0,
+            "low": false,
+            "polls": 3026,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=1",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 3026,
+            "shutdown_requested": false
+          }
+        },
+        "25": {
+          "filtered": 6,
+          "battery": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 3026,
+            "shutdown_requested": true
+          },
+          "power_off": [
+            "PA7=0",
+            "PA3=0",
+            "PC11=1",
+            "PC2=0"
+          ],
+          "usb_events": [
+            "PC2=0",
+            "ms:2",
+            "PA2=0",
+            "ms:3",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 3026,
+            "shutdown_requested": false
+          }
+        },
+        "183": {
+          "filtered": 45,
+          "battery": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 25,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=0",
+            "ms:2",
+            "PA2=0",
+            "ms:3",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 510,
+            "shutdown_requested": false
+          }
+        },
+        "0": {
+          "filtered": 0,
+          "battery": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 25,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=0",
+            "ms:2",
+            "PA2=0",
+            "ms:3",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 510,
+            "shutdown_requested": false
+          }
+        },
+        "2903": {
+          "filtered": 725,
+          "battery": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 25,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=1",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 510,
+            "shutdown_requested": false
+          }
+        },
+        "2904": {
+          "filtered": 726,
+          "battery": {
+            "initial_bars": 0,
+            "low": false,
+            "polls": 25,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=1",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 510,
+            "shutdown_requested": false
+          }
+        },
+        "2943": {
+          "filtered": 735,
+          "battery": {
+            "initial_bars": 0,
+            "low": false,
+            "polls": 25,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=1",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 510,
+            "shutdown_requested": false
+          }
+        },
+        "2944": {
+          "filtered": 736,
+          "battery": {
+            "initial_bars": 0,
+            "low": false,
+            "polls": 25,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=1",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": false,
+            "polls": 510,
+            "shutdown_requested": false
+          }
+        },
+        "2283": {
+          "filtered": 570,
+          "battery": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 25,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=0",
+            "ms:2",
+            "PA2=0",
+            "ms:3",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 510,
+            "shutdown_requested": false
+          }
+        },
+        "2284": {
+          "filtered": 571,
+          "battery": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 25,
+            "shutdown_requested": false
+          },
+          "usb_events": [
+            "PC2=1",
+            "PA2=1"
+          ],
+          "usb": {
+            "initial_bars": 0,
+            "low": true,
+            "polls": 510,
+            "shutdown_requested": false
+          }
+        }
+      }
+    },
+    "protection": {
+      "thermal_poll": 11,
+      "pa3_blocked_by": [
+        "B6A=5",
+        "B6B=5"
+      ]
+    },
+    "optical": {
+      "ph1_exti": 1,
+      "cases": 7,
+      "s2_initial": 10000,
+      "s2_accept": [
+        1,
+        9900
+      ],
+      "s2_min_timer_updates": 100
+    },
+    "rf_direction": {
+      "rx": [
+        "PD2=0",
+        "PC10=1",
+        "spi:3a",
+        "spi:34"
+      ],
+      "tx": [
+        "PD2=1",
+        "PC10=0",
+        "spi:7f",
+        "spi:11",
+        "spi:22",
+        "spi:33",
+        "spi:44",
+        "spi:35",
+        "us:600",
+        "spi:3b"
+      ],
+      "idle": [
+        "PD2=0",
+        "PC10=0"
+      ]
+    }
+  },
+  "profiles": {
+    "iT32R_F1.0_Engineering.bin": {
+      "bytes": 921641,
+      "sha256": "58642513e84f99e0aa506473b7f6ba8d63bda0486d853b4589a2a14357c35f99",
+      "rebuilt_equal": true,
+      "shoe_sha256": "e5739d0e4cdccf64bb6245737753bb6b8c1702a735e3c53007e7ba3163fb7d08",
+      "changed_prefix_bytes": 312,
+      "changed_gap_bytes": 54611,
+      "gpio": {
+        "synthetic": true,
+        "physical": false,
+        "adc": {
+          "channels": [
+            0,
+            1,
+            6,
+            10,
+            13,
+            14
+          ],
+          "filtered_ad6_to_ae0": [
+            666,
+            222,
+            333,
+            555,
+            111,
+            444
+          ],
+          "pa0_switch_poll": 41,
+          "pc4_initial_ready": {
+            "447": false,
+            "448": true
+          }
+        },
+        "usb": {
+          "pa4_debounce_polls": 25,
+          "active_poll": 10,
+          "pa1_0_570": [
+            "PC2=0",
+            "ms:2",
+            "PA2=0",
+            "ms:3",
+            "PA2=1"
+          ],
+          "pa1_571_620": [
+            "PC2=1",
+            "PA2=1"
+          ],
+          "pc3_inhibit_states": [
+            1,
+            4,
+            5,
+            6
+          ]
+        },
+        "initial_battery_levels": {
+          "battery": [
+            749,
+            789,
+            818
+          ],
+          "usb": [
+            798,
+            827,
+            860
+          ]
+        },
+        "low_battery": {
+          "condition": "Synthetic fixed PA1, normal PC3, no idle timeout, USB already present or battery only",
+          "usb_polls_checked": [
+            10,
+            260,
+            510
+          ],
+          "pa1_raw": {
+            "3091": {
+              "filtered": 772,
+              "battery": {
+                "initial_bars": 1,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "3054": {
+              "filtered": 763,
+              "battery": {
+                "initial_bars": 1,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "3038": {
+              "filtered": 759,
+              "battery": {
+                "initial_bars": 1,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2932": {
+              "filtered": 733,
+              "battery": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2915": {
+              "filtered": 728,
+              "battery": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 3026,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 3026,
+                "shutdown_requested": false
+              }
+            },
+            "25": {
+              "filtered": 6,
+              "battery": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 3026,
+                "shutdown_requested": true
+              },
+              "power_off": [
+                "PA7=0",
+                "PA3=0",
+                "PC11=1",
+                "PC2=0"
+              ],
+              "usb_events": [
+                "PC2=0",
+                "ms:2",
+                "PA2=0",
+                "ms:3",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 3026,
+                "shutdown_requested": false
+              }
+            },
+            "183": {
+              "filtered": 45,
+              "battery": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=0",
+                "ms:2",
+                "PA2=0",
+                "ms:3",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "0": {
+              "filtered": 0,
+              "battery": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=0",
+                "ms:2",
+                "PA2=0",
+                "ms:3",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2903": {
+              "filtered": 725,
+              "battery": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2904": {
+              "filtered": 726,
+              "battery": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2943": {
+              "filtered": 735,
+              "battery": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2944": {
+              "filtered": 736,
+              "battery": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2283": {
+              "filtered": 570,
+              "battery": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=0",
+                "ms:2",
+                "PA2=0",
+                "ms:3",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2284": {
+              "filtered": 571,
+              "battery": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            }
+          }
+        },
+        "protection": {
+          "thermal_poll": 11,
+          "pa3_blocked_by": [
+            "B6A=5",
+            "B6B=5"
+          ]
+        },
+        "optical": {
+          "ph1_exti": 1,
+          "cases": 7,
+          "s2_initial": 10000,
+          "s2_accept": [
+            1,
+            9900
+          ],
+          "s2_min_timer_updates": 100
+        },
+        "rf_direction": {
+          "rx": [
+            "PD2=0",
+            "PC10=1",
+            "spi:3a",
+            "spi:34"
+          ],
+          "tx": [
+            "PD2=1",
+            "PC10=0",
+            "spi:7f",
+            "spi:11",
+            "spi:22",
+            "spi:33",
+            "spi:44",
+            "spi:35",
+            "us:600",
+            "spi:3b"
+          ],
+          "idle": [
+            "PD2=0",
+            "PC10=0"
+          ]
+        }
+      },
+      "wired": {
+        "wired_cutoffs": 126,
+        "inhibits": 13,
+        "late_cancel": true,
+        "handshake": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            12
+          ]
+        ],
+        "usb": "5231303001190100",
+        "usb_shot": {
+          "seq": 1,
+          "end": "dock_release",
+          "us": 12.0
+        },
+        "ordinary_ticks": {
+          "TTL": [
+            26,
+            [
+              4368
+            ]
+          ],
+          "M": [
+            180,
+            [
+              30240
+            ]
+          ],
+          "Multi": [
+            3500,
+            [
+              588000
+            ]
+          ]
+        }
+      },
+      "screen": {
+        "matched_frames": 2,
+        "tiles_per_frame": 1720,
+        "sha256": "0d5c55770ec3f156117b4d196ee9259a2e894495efd419bcf40d42e6632c4951"
+      },
+      "boot": {
+        "target": "BB19",
+        "startup": {
+          "BB04": {
+            "wire": "ba20dbbb04c0",
+            "replies": "babb",
+            "reset": true
+          },
+          "BB19": {
+            "wire": "ba20dbbb19d5",
+            "replies": "baff",
+            "reset": false
+          },
+          "BB18": {
+            "wire": "ba20dbbb18d4",
+            "replies": "babb",
+            "reset": true
+          }
+        },
+        "status_checks": 30,
+        "blocked": 34,
+        "transfers": [
+          "BB04",
+          "BB18"
+        ],
+        "segments_each": 512,
+        "blocks_each": 32,
+        "declined": 1,
+        "physical": false
+      },
+      "radio": {
+        "synthetic": true,
+        "native_exti": 10,
+        "clocks_mhz": [
+          56,
+          168
+        ],
+        "forced_systick_polls": 117,
+        "forced_dwt_polls": 117,
+        "guards": 17,
+        "bad_start_bits": 24,
+        "bad_stop_bits": 32,
+        "duplicate_across_wrap": 4
+      },
+      "ui": {
+        "factory_about": [
+          "固件版本: V1.02",
+          "Version: V1.02"
+        ],
+        "about": [
+          "固件版本: F1.0",
+          "Version: F1.0"
+        ],
+        "charge_screen": {
+          "page": 10,
+          "equal_rgb565": true,
+          "factory_rgb565_sha256": "cfd0efcbd97128af5237b32e54a9f85a369a11a33c31f8a41d43018da4bc0a5f",
+          "candidate_rgb565_sha256": "cfd0efcbd97128af5237b32e54a9f85a369a11a33c31f8a41d43018da4bc0a5f",
+          "png_sha256": "0d5c55770ec3f156117b4d196ee9259a2e894495efd419bcf40d42e6632c4951"
+        },
+        "sync_cases": 110,
+        "adc_cases": 1025,
+        "key_masks": 8,
+        "invalid_journal_cases": 76,
+        "native_equal_rgb565": {
+          "dock_zh_0": "c0ca91ff676b3c9bb6a7d885d45f9b3a4dcac47fc201ac98438c552fb9d151de",
+          "dock_zh_1": "fb7c8590e3f307ac69b34b2e1b33e621ebd932e1f4d4b6329b2997d58f148c3a",
+          "dock_zh_2": "5a5a48c34c3413a8387bb475097928bbc6a6b02f37c3b2b677354192241c40f6",
+          "dock_en_0": "c0ca91ff676b3c9bb6a7d885d45f9b3a4dcac47fc201ac98438c552fb9d151de",
+          "dock_en_1": "fb7c8590e3f307ac69b34b2e1b33e621ebd932e1f4d4b6329b2997d58f148c3a",
+          "dock_en_2": "5a5a48c34c3413a8387bb475097928bbc6a6b02f37c3b2b677354192241c40f6",
+          "rx_zh_0": "bd276d434d775fc81d419773100684b4ca26d74bc87a1ec07c5cabef000c32c9",
+          "rx_zh_1": "4475d36e3ce4f111179386a2a1ce43888fd494c4cb4ac651298f400f2771bd85",
+          "rx_en_0": "bd276d434d775fc81d419773100684b4ca26d74bc87a1ec07c5cabef000c32c9",
+          "rx_en_1": "4475d36e3ce4f111179386a2a1ce43888fd494c4cb4ac651298f400f2771bd85"
+        },
+        "replayed_png": {
+          "it32r_ui_film_engineering_dock_zh_empty.png": "e2278ee5fbf035ee22215b001039a47ed0e640c8a70f153abc0a71338df92e95",
+          "it32r_ui_film_engineering_dock_zh_reference.png": "34b67277293a1ddefed29ebfaa3f76ef2fab3b05e2168ae8453ba06a89255f26",
+          "it32r_ui_film_engineering_dock_zh_maximum.png": "bcace8e1d5d9eebb4e05323b756535dcfacad2a91b06ea0b8c4ff6d909c73128",
+          "it32r_ui_film_engineering_dock_zh_timer.png": "5db6f18474ff2e6da9c29ea6f9863878e448ae5b1e18b1b20d377327be8142d3",
+          "it32r_ui_film_engineering_dock_zh_wide.png": "6b55ddc3f46acfb1c38df9676530c486c7204ca6508e586d7d54df43b3acef96",
+          "it32r_ui_film_engineering_dock_en_empty.png": "8133e20ce5535033a485ed116e5b40ea305ca3c15d202b19f2cd41abe547e6e4",
+          "it32r_ui_film_engineering_dock_en_reference.png": "e7d0d7741e8e63eb5ecfc21919b1c3562e06e30c4d412fed09638648a1acb8af",
+          "it32r_ui_film_engineering_dock_en_maximum.png": "e618e19d5f1ea99041f622463daea85f090bbaec1a1f9cf2bd7b6165ac6190b7",
+          "it32r_ui_film_engineering_dock_en_timer.png": "4430cea4a0249bc9440250fafdabd973825237ac96be46b8aa96e4df6c6379fa",
+          "it32r_ui_film_engineering_dock_en_wide.png": "944e529d222c44a89dfbd1b8823e7bfcb9804f637a0edb379b11baeba059d57c",
+          "it32r_ui_film_engineering_rx_zh_empty.png": "bf04616ec79ad62b0c73bba48fd4d364d3280ce9639f8dc2c26bfcbaa7c2360c",
+          "it32r_ui_film_engineering_rx_zh_reference.png": "88744528230fc69af4e4781a2a79490bc9d9825d555626ce93b59d4302229b2f",
+          "it32r_ui_film_engineering_rx_zh_maximum.png": "74f7b4a6230df1aa675d6533f01ff299341a39a47268334769c8b381c8f10e10",
+          "it32r_ui_film_engineering_rx_zh_timer.png": "b419028a9b1fbb182bad04e8e33cd192a67e804da06d3d0e8f137c4562c9385e",
+          "it32r_ui_film_engineering_rx_zh_wide.png": "66db2e66a4e1e1640b4235d5a23b67b3881fb52fb686d3e9f38a396daf22de1c",
+          "it32r_ui_film_engineering_rx_en_empty.png": "581ec60c612284aa5ac43af02229c88de7aac7a2743562d0d9098c9a09c1f8ff",
+          "it32r_ui_film_engineering_rx_en_reference.png": "6d72a07ef345f61f41b841cd4c4832b94051a4acd8b59bf643f062db2c5e5d76",
+          "it32r_ui_film_engineering_rx_en_maximum.png": "8be5a36b2be9d2df7b62bb3c48756c54e2c49e6262e3837e7c23925a7be13677",
+          "it32r_ui_film_engineering_rx_en_timer.png": "4bba58fdd22d7908b1bb478da057db9d1bc1705e271efa2a0b8c29ebb4f249a6",
+          "it32r_ui_film_engineering_rx_en_wide.png": "36e073b5586929d212e149659f4891617789d15825500af6f20856afabfc8c99"
+        },
+        "film_controls": {
+          "zh": {
+            "detents": 38,
+            "levels": 19,
+            "limits_us": [
+              37,
+              41,
+              45,
+              49,
+              54,
+              62,
+              69,
+              78,
+              92,
+              106,
+              125,
+              152,
+              180,
+              218,
+              288,
+              365,
+              490,
+              900,
+              3500
+            ],
+            "touches": 4,
+            "ttl_equal_rgb565": true
+          },
+          "en": {
+            "detents": 38,
+            "levels": 19,
+            "limits_us": [
+              37,
+              41,
+              45,
+              49,
+              54,
+              62,
+              69,
+              78,
+              92,
+              106,
+              125,
+              152,
+              180,
+              218,
+              288,
+              365,
+              490,
+              900,
+              3500
+            ],
+            "touches": 4,
+            "ttl_equal_rgb565": true
+          }
+        },
+        "led_guards": [
+          "ttl",
+          "manual",
+          "multi",
+          "unpaired",
+          "wrong_peer",
+          "busy",
+          "sync",
+          "wrong_brand",
+          "locked",
+          "wake",
+          "overlay",
+          "transition",
+          "long",
+          "low"
+        ],
+        "led_roundtrip": {
+          "dock": {
+            "set_off": true,
+            "touch_then_set_off": true,
+            "stale_ignored": true,
+            "half_keeps_light": true,
+            "held_ignored": true,
+            "shot_keeps_light": true,
+            "reopened_level": 6,
+            "final_off": true
+          },
+          "rx": {
+            "set_off": true,
+            "touch_then_set_off": true,
+            "stale_ignored": true,
+            "half_keeps_light": true,
+            "held_ignored": true,
+            "shot_keeps_light": true,
+            "reopened_level": 6,
+            "final_off": true
+          }
+        },
+        "led_controls": {
+          "dock_zh": {
+            "steps": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              1
+            ],
+            "pwm_compare_1_to_10": [
+              182,
+              264,
+              388,
+              513,
+              637,
+              762,
+              886,
+              1011,
+              1135,
+              1260
+            ],
+            "reopen_level": 2,
+            "buttons": {
+              "key_px": [
+                151,
+                88
+              ],
+              "slider_px": [
+                302,
+                60
+              ],
+              "taps_xy_on_blank": [
+                [
+                  159,
+                  50,
+                  1,
+                  0
+                ],
+                [
+                  80,
+                  96,
+                  1,
+                  0
+                ],
+                [
+                  81,
+                  50,
+                  0,
+                  0
+                ],
+                [
+                  21,
+                  80,
+                  1,
+                  0
+                ],
+                [
+                  238,
+                  50,
+                  1,
+                  1
+                ],
+                [
+                  300,
+                  19,
+                  1,
+                  0
+                ]
+              ],
+              "wheel_after_touch": [
+                2,
+                3,
+                2
+              ]
+            },
+            "low_battery_stop": true,
+            "replayed_png": {
+              "it32r_led_engineering_0_zh_open.png": "8710c53691ead1694293ff9e1d8fb43e1f70270cfe3c0a2433428b2ef1380886",
+              "it32r_led_engineering_0_zh_first.png": "1dd10ae6357e9a37bf2f92f2b06d35f70cd170d026cd30a0d140f33f9132dd23",
+              "it32r_led_engineering_0_zh_max.png": "5fd051640d9159a4e9e6e22e0736d0333404bf65787296379857d134540eafb5"
+            }
+          },
+          "dock_en": {
+            "steps": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              1
+            ],
+            "pwm_compare_1_to_10": [
+              182,
+              264,
+              388,
+              513,
+              637,
+              762,
+              886,
+              1011,
+              1135,
+              1260
+            ],
+            "reopen_level": 2,
+            "buttons": {
+              "key_px": [
+                151,
+                88
+              ],
+              "slider_px": [
+                302,
+                60
+              ],
+              "taps_xy_on_blank": [
+                [
+                  159,
+                  50,
+                  1,
+                  0
+                ],
+                [
+                  80,
+                  96,
+                  1,
+                  0
+                ],
+                [
+                  81,
+                  50,
+                  0,
+                  0
+                ],
+                [
+                  21,
+                  80,
+                  1,
+                  0
+                ],
+                [
+                  238,
+                  50,
+                  1,
+                  1
+                ],
+                [
+                  300,
+                  19,
+                  1,
+                  0
+                ]
+              ],
+              "wheel_after_touch": [
+                2,
+                3,
+                2
+              ]
+            },
+            "low_battery_stop": true,
+            "replayed_png": {
+              "it32r_led_engineering_0_en_open.png": "7fe2f7cc44c76d12ceafd0619a035bb3215f1cf9ea0e0643064425595ad9fc1a",
+              "it32r_led_engineering_0_en_first.png": "04888cac8ca6779a4b474e0ba293d80664d6c95562ed919e31deb516e3a6d029",
+              "it32r_led_engineering_0_en_max.png": "1532d896e6a3f169529e65a0563a25c4e487ed5ad11e90018102660be57003ad"
+            }
+          },
+          "rx_zh": {
+            "steps": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              1
+            ],
+            "pwm_compare_1_to_10": [
+              182,
+              264,
+              388,
+              513,
+              637,
+              762,
+              886,
+              1011,
+              1135,
+              1260
+            ],
+            "reopen_level": 2,
+            "buttons": {
+              "key_px": [
+                151,
+                88
+              ],
+              "slider_px": [
+                302,
+                60
+              ],
+              "taps_xy_on_blank": [
+                [
+                  159,
+                  50,
+                  1,
+                  0
+                ],
+                [
+                  80,
+                  96,
+                  1,
+                  0
+                ],
+                [
+                  81,
+                  50,
+                  0,
+                  0
+                ],
+                [
+                  21,
+                  80,
+                  1,
+                  0
+                ],
+                [
+                  238,
+                  50,
+                  1,
+                  1
+                ],
+                [
+                  300,
+                  19,
+                  1,
+                  0
+                ]
+              ],
+              "wheel_after_touch": [
+                2,
+                3,
+                2
+              ]
+            },
+            "low_battery_stop": true,
+            "replayed_png": {
+              "it32r_led_engineering_4_zh_open.png": "8710c53691ead1694293ff9e1d8fb43e1f70270cfe3c0a2433428b2ef1380886",
+              "it32r_led_engineering_4_zh_first.png": "1dd10ae6357e9a37bf2f92f2b06d35f70cd170d026cd30a0d140f33f9132dd23",
+              "it32r_led_engineering_4_zh_max.png": "5fd051640d9159a4e9e6e22e0736d0333404bf65787296379857d134540eafb5"
+            }
+          },
+          "rx_en": {
+            "steps": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              1
+            ],
+            "pwm_compare_1_to_10": [
+              182,
+              264,
+              388,
+              513,
+              637,
+              762,
+              886,
+              1011,
+              1135,
+              1260
+            ],
+            "reopen_level": 2,
+            "buttons": {
+              "key_px": [
+                151,
+                88
+              ],
+              "slider_px": [
+                302,
+                60
+              ],
+              "taps_xy_on_blank": [
+                [
+                  159,
+                  50,
+                  1,
+                  0
+                ],
+                [
+                  80,
+                  96,
+                  1,
+                  0
+                ],
+                [
+                  81,
+                  50,
+                  0,
+                  0
+                ],
+                [
+                  21,
+                  80,
+                  1,
+                  0
+                ],
+                [
+                  238,
+                  50,
+                  1,
+                  1
+                ],
+                [
+                  300,
+                  19,
+                  1,
+                  0
+                ]
+              ],
+              "wheel_after_touch": [
+                2,
+                3,
+                2
+              ]
+            },
+            "low_battery_stop": true,
+            "replayed_png": {
+              "it32r_led_engineering_4_en_open.png": "7fe2f7cc44c76d12ceafd0619a035bb3215f1cf9ea0e0643064425595ad9fc1a",
+              "it32r_led_engineering_4_en_first.png": "04888cac8ca6779a4b474e0ba293d80664d6c95562ed919e31deb516e3a6d029",
+              "it32r_led_engineering_4_en_max.png": "1532d896e6a3f169529e65a0563a25c4e487ed5ad11e90018102660be57003ad"
+            }
+          }
+        }
+      }
+    },
+    "iT32R_F1.0_Photo.bin": {
+      "bytes": 921641,
+      "sha256": "82e6d93a100b7b9de7ac03e7d94ede1ab7631866dcb17da744d2108947cadb50",
+      "rebuilt_equal": true,
+      "shoe_sha256": "494b5abfe7935a3a3284f8fe6ff60e7d3bfd2b708b65f307a839a0546a965306",
+      "changed_prefix_bytes": 301,
+      "changed_gap_bytes": 51342,
+      "gpio": {
+        "synthetic": true,
+        "physical": false,
+        "adc": {
+          "channels": [
+            0,
+            1,
+            6,
+            10,
+            13,
+            14
+          ],
+          "filtered_ad6_to_ae0": [
+            666,
+            222,
+            333,
+            555,
+            111,
+            444
+          ],
+          "pa0_switch_poll": 41,
+          "pc4_initial_ready": {
+            "447": false,
+            "448": true
+          }
+        },
+        "usb": {
+          "pa4_debounce_polls": 25,
+          "active_poll": 10,
+          "pa1_0_570": [
+            "PC2=0",
+            "ms:2",
+            "PA2=0",
+            "ms:3",
+            "PA2=1"
+          ],
+          "pa1_571_620": [
+            "PC2=1",
+            "PA2=1"
+          ],
+          "pc3_inhibit_states": [
+            1,
+            4,
+            5,
+            6
+          ]
+        },
+        "initial_battery_levels": {
+          "battery": [
+            749,
+            789,
+            818
+          ],
+          "usb": [
+            798,
+            827,
+            860
+          ]
+        },
+        "low_battery": {
+          "condition": "Synthetic fixed PA1, normal PC3, no idle timeout, USB already present or battery only",
+          "usb_polls_checked": [
+            10,
+            260,
+            510
+          ],
+          "pa1_raw": {
+            "3091": {
+              "filtered": 772,
+              "battery": {
+                "initial_bars": 1,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "3054": {
+              "filtered": 763,
+              "battery": {
+                "initial_bars": 1,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "3038": {
+              "filtered": 759,
+              "battery": {
+                "initial_bars": 1,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2932": {
+              "filtered": 733,
+              "battery": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2915": {
+              "filtered": 728,
+              "battery": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 3026,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 3026,
+                "shutdown_requested": false
+              }
+            },
+            "25": {
+              "filtered": 6,
+              "battery": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 3026,
+                "shutdown_requested": true
+              },
+              "power_off": [
+                "PA7=0",
+                "PA3=0",
+                "PC11=1",
+                "PC2=0"
+              ],
+              "usb_events": [
+                "PC2=0",
+                "ms:2",
+                "PA2=0",
+                "ms:3",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 3026,
+                "shutdown_requested": false
+              }
+            },
+            "183": {
+              "filtered": 45,
+              "battery": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=0",
+                "ms:2",
+                "PA2=0",
+                "ms:3",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "0": {
+              "filtered": 0,
+              "battery": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=0",
+                "ms:2",
+                "PA2=0",
+                "ms:3",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2903": {
+              "filtered": 725,
+              "battery": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2904": {
+              "filtered": 726,
+              "battery": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2943": {
+              "filtered": 735,
+              "battery": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2944": {
+              "filtered": 736,
+              "battery": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": false,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2283": {
+              "filtered": 570,
+              "battery": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=0",
+                "ms:2",
+                "PA2=0",
+                "ms:3",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            },
+            "2284": {
+              "filtered": 571,
+              "battery": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 25,
+                "shutdown_requested": false
+              },
+              "usb_events": [
+                "PC2=1",
+                "PA2=1"
+              ],
+              "usb": {
+                "initial_bars": 0,
+                "low": true,
+                "polls": 510,
+                "shutdown_requested": false
+              }
+            }
+          }
+        },
+        "protection": {
+          "thermal_poll": 11,
+          "pa3_blocked_by": [
+            "B6A=5",
+            "B6B=5"
+          ]
+        },
+        "optical": {
+          "ph1_exti": 1,
+          "cases": 7,
+          "s2_initial": 10000,
+          "s2_accept": [
+            1,
+            9900
+          ],
+          "s2_min_timer_updates": 100
+        },
+        "rf_direction": {
+          "rx": [
+            "PD2=0",
+            "PC10=1",
+            "spi:3a",
+            "spi:34"
+          ],
+          "tx": [
+            "PD2=1",
+            "PC10=0",
+            "spi:7f",
+            "spi:11",
+            "spi:22",
+            "spi:33",
+            "spi:44",
+            "spi:35",
+            "us:600",
+            "spi:3b"
+          ],
+          "idle": [
+            "PD2=0",
+            "PC10=0"
+          ]
+        }
+      },
+      "wired": {
+        "wired_cutoffs": 126,
+        "inhibits": 13,
+        "late_cancel": true,
+        "handshake": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            12
+          ]
+        ],
+        "usb": "5231303001180000",
+        "usb_shot": {
+          "seq": 1,
+          "end": "dock_release",
+          "us": 12.0
+        },
+        "ordinary_ticks": {
+          "TTL": [
+            26,
+            [
+              4368
+            ]
+          ],
+          "M": [
+            180,
+            [
+              30240
+            ]
+          ],
+          "Multi": [
+            3500,
+            [
+              588000
+            ]
+          ]
+        }
+      },
+      "screen": {
+        "photo_screen_disabled": true
+      },
+      "boot": {
+        "target": "BB18",
+        "startup": {
+          "BB04": {
+            "wire": "ba20dbbb04c0",
+            "replies": "babb",
+            "reset": true
+          },
+          "BB18": {
+            "wire": "ba20dbbb18d4",
+            "replies": "baff",
+            "reset": false
+          },
+          "BB19": {
+            "wire": "ba20dbbb19d5",
+            "replies": "babb",
+            "reset": true
+          }
+        },
+        "status_checks": 30,
+        "blocked": 34,
+        "transfers": [
+          "BB04",
+          "BB19"
+        ],
+        "segments_each": 512,
+        "blocks_each": 32,
+        "declined": 1,
+        "physical": false
+      },
+      "radio": {
+        "synthetic": true,
+        "native_exti": 10,
+        "clocks_mhz": [
+          56,
+          168
+        ],
+        "forced_systick_polls": 117,
+        "forced_dwt_polls": 117,
+        "guards": 17,
+        "bad_start_bits": 24,
+        "bad_stop_bits": 32,
+        "duplicate_across_wrap": 4
+      },
+      "ui": {
+        "factory_about": [
+          "固件版本: V1.02",
+          "Version: V1.02"
+        ],
+        "about": [
+          "固件版本: F1.0",
+          "Version: F1.0"
+        ],
+        "charge_screen": {
+          "page": 10,
+          "equal_rgb565": true,
+          "factory_rgb565_sha256": "cfd0efcbd97128af5237b32e54a9f85a369a11a33c31f8a41d43018da4bc0a5f",
+          "candidate_rgb565_sha256": "cfd0efcbd97128af5237b32e54a9f85a369a11a33c31f8a41d43018da4bc0a5f",
+          "png_sha256": "0d5c55770ec3f156117b4d196ee9259a2e894495efd419bcf40d42e6632c4951"
+        },
+        "sync_cases": 110,
+        "adc_cases": 1025,
+        "key_masks": 8,
+        "invalid_journal_cases": 76,
+        "native_equal_rgb565": {
+          "dock_zh_0": "c0ca91ff676b3c9bb6a7d885d45f9b3a4dcac47fc201ac98438c552fb9d151de",
+          "dock_zh_1": "fb7c8590e3f307ac69b34b2e1b33e621ebd932e1f4d4b6329b2997d58f148c3a",
+          "dock_zh_2": "5a5a48c34c3413a8387bb475097928bbc6a6b02f37c3b2b677354192241c40f6",
+          "dock_en_0": "c0ca91ff676b3c9bb6a7d885d45f9b3a4dcac47fc201ac98438c552fb9d151de",
+          "dock_en_1": "fb7c8590e3f307ac69b34b2e1b33e621ebd932e1f4d4b6329b2997d58f148c3a",
+          "dock_en_2": "5a5a48c34c3413a8387bb475097928bbc6a6b02f37c3b2b677354192241c40f6",
+          "rx_zh_0": "bd276d434d775fc81d419773100684b4ca26d74bc87a1ec07c5cabef000c32c9",
+          "rx_zh_1": "4475d36e3ce4f111179386a2a1ce43888fd494c4cb4ac651298f400f2771bd85",
+          "rx_en_0": "bd276d434d775fc81d419773100684b4ca26d74bc87a1ec07c5cabef000c32c9",
+          "rx_en_1": "4475d36e3ce4f111179386a2a1ce43888fd494c4cb4ac651298f400f2771bd85"
+        },
+        "replayed_png": {
+          "it32r_ui_film_photo_dock_zh_empty.png": "e2278ee5fbf035ee22215b001039a47ed0e640c8a70f153abc0a71338df92e95",
+          "it32r_ui_film_photo_dock_zh_reference.png": "34b67277293a1ddefed29ebfaa3f76ef2fab3b05e2168ae8453ba06a89255f26",
+          "it32r_ui_film_photo_dock_zh_maximum.png": "bcace8e1d5d9eebb4e05323b756535dcfacad2a91b06ea0b8c4ff6d909c73128",
+          "it32r_ui_film_photo_dock_zh_timer.png": "5db6f18474ff2e6da9c29ea6f9863878e448ae5b1e18b1b20d377327be8142d3",
+          "it32r_ui_film_photo_dock_zh_wide.png": "6b55ddc3f46acfb1c38df9676530c486c7204ca6508e586d7d54df43b3acef96",
+          "it32r_ui_film_photo_dock_en_empty.png": "8133e20ce5535033a485ed116e5b40ea305ca3c15d202b19f2cd41abe547e6e4",
+          "it32r_ui_film_photo_dock_en_reference.png": "e7d0d7741e8e63eb5ecfc21919b1c3562e06e30c4d412fed09638648a1acb8af",
+          "it32r_ui_film_photo_dock_en_maximum.png": "e618e19d5f1ea99041f622463daea85f090bbaec1a1f9cf2bd7b6165ac6190b7",
+          "it32r_ui_film_photo_dock_en_timer.png": "4430cea4a0249bc9440250fafdabd973825237ac96be46b8aa96e4df6c6379fa",
+          "it32r_ui_film_photo_dock_en_wide.png": "944e529d222c44a89dfbd1b8823e7bfcb9804f637a0edb379b11baeba059d57c",
+          "it32r_ui_film_photo_rx_zh_empty.png": "bf04616ec79ad62b0c73bba48fd4d364d3280ce9639f8dc2c26bfcbaa7c2360c",
+          "it32r_ui_film_photo_rx_zh_reference.png": "88744528230fc69af4e4781a2a79490bc9d9825d555626ce93b59d4302229b2f",
+          "it32r_ui_film_photo_rx_zh_maximum.png": "74f7b4a6230df1aa675d6533f01ff299341a39a47268334769c8b381c8f10e10",
+          "it32r_ui_film_photo_rx_zh_timer.png": "b419028a9b1fbb182bad04e8e33cd192a67e804da06d3d0e8f137c4562c9385e",
+          "it32r_ui_film_photo_rx_zh_wide.png": "66db2e66a4e1e1640b4235d5a23b67b3881fb52fb686d3e9f38a396daf22de1c",
+          "it32r_ui_film_photo_rx_en_empty.png": "581ec60c612284aa5ac43af02229c88de7aac7a2743562d0d9098c9a09c1f8ff",
+          "it32r_ui_film_photo_rx_en_reference.png": "6d72a07ef345f61f41b841cd4c4832b94051a4acd8b59bf643f062db2c5e5d76",
+          "it32r_ui_film_photo_rx_en_maximum.png": "8be5a36b2be9d2df7b62bb3c48756c54e2c49e6262e3837e7c23925a7be13677",
+          "it32r_ui_film_photo_rx_en_timer.png": "4bba58fdd22d7908b1bb478da057db9d1bc1705e271efa2a0b8c29ebb4f249a6",
+          "it32r_ui_film_photo_rx_en_wide.png": "36e073b5586929d212e149659f4891617789d15825500af6f20856afabfc8c99"
+        },
+        "film_controls": {
+          "zh": {
+            "detents": 38,
+            "levels": 19,
+            "limits_us": [
+              37,
+              41,
+              45,
+              49,
+              54,
+              62,
+              69,
+              78,
+              92,
+              106,
+              125,
+              152,
+              180,
+              218,
+              288,
+              365,
+              490,
+              900,
+              3500
+            ],
+            "touches": 4,
+            "ttl_equal_rgb565": true
+          },
+          "en": {
+            "detents": 38,
+            "levels": 19,
+            "limits_us": [
+              37,
+              41,
+              45,
+              49,
+              54,
+              62,
+              69,
+              78,
+              92,
+              106,
+              125,
+              152,
+              180,
+              218,
+              288,
+              365,
+              490,
+              900,
+              3500
+            ],
+            "touches": 4,
+            "ttl_equal_rgb565": true
+          }
+        },
+        "led_guards": [
+          "ttl",
+          "manual",
+          "multi",
+          "unpaired",
+          "wrong_peer",
+          "busy",
+          "sync",
+          "wrong_brand",
+          "locked",
+          "wake",
+          "overlay",
+          "transition",
+          "long",
+          "low"
+        ],
+        "led_roundtrip": {
+          "dock": {
+            "set_off": true,
+            "touch_then_set_off": true,
+            "stale_ignored": true,
+            "half_keeps_light": true,
+            "held_ignored": true,
+            "shot_keeps_light": true,
+            "reopened_level": 6,
+            "final_off": true
+          },
+          "rx": {
+            "set_off": true,
+            "touch_then_set_off": true,
+            "stale_ignored": true,
+            "half_keeps_light": true,
+            "held_ignored": true,
+            "shot_keeps_light": true,
+            "reopened_level": 6,
+            "final_off": true
+          }
+        },
+        "led_controls": {
+          "dock_zh": {
+            "steps": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              1
+            ],
+            "pwm_compare_1_to_10": [
+              182,
+              264,
+              388,
+              513,
+              637,
+              762,
+              886,
+              1011,
+              1135,
+              1260
+            ],
+            "reopen_level": 2,
+            "buttons": {
+              "key_px": [
+                151,
+                88
+              ],
+              "slider_px": [
+                302,
+                60
+              ],
+              "taps_xy_on_blank": [
+                [
+                  159,
+                  50,
+                  1,
+                  0
+                ],
+                [
+                  80,
+                  96,
+                  1,
+                  0
+                ],
+                [
+                  81,
+                  50,
+                  0,
+                  0
+                ],
+                [
+                  21,
+                  80,
+                  1,
+                  0
+                ],
+                [
+                  238,
+                  50,
+                  1,
+                  1
+                ],
+                [
+                  300,
+                  19,
+                  1,
+                  0
+                ]
+              ],
+              "wheel_after_touch": [
+                2,
+                3,
+                2
+              ]
+            },
+            "low_battery_stop": true,
+            "replayed_png": {
+              "it32r_led_photo_0_zh_open.png": "8710c53691ead1694293ff9e1d8fb43e1f70270cfe3c0a2433428b2ef1380886",
+              "it32r_led_photo_0_zh_first.png": "1dd10ae6357e9a37bf2f92f2b06d35f70cd170d026cd30a0d140f33f9132dd23",
+              "it32r_led_photo_0_zh_max.png": "5fd051640d9159a4e9e6e22e0736d0333404bf65787296379857d134540eafb5"
+            }
+          },
+          "dock_en": {
+            "steps": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              1
+            ],
+            "pwm_compare_1_to_10": [
+              182,
+              264,
+              388,
+              513,
+              637,
+              762,
+              886,
+              1011,
+              1135,
+              1260
+            ],
+            "reopen_level": 2,
+            "buttons": {
+              "key_px": [
+                151,
+                88
+              ],
+              "slider_px": [
+                302,
+                60
+              ],
+              "taps_xy_on_blank": [
+                [
+                  159,
+                  50,
+                  1,
+                  0
+                ],
+                [
+                  80,
+                  96,
+                  1,
+                  0
+                ],
+                [
+                  81,
+                  50,
+                  0,
+                  0
+                ],
+                [
+                  21,
+                  80,
+                  1,
+                  0
+                ],
+                [
+                  238,
+                  50,
+                  1,
+                  1
+                ],
+                [
+                  300,
+                  19,
+                  1,
+                  0
+                ]
+              ],
+              "wheel_after_touch": [
+                2,
+                3,
+                2
+              ]
+            },
+            "low_battery_stop": true,
+            "replayed_png": {
+              "it32r_led_photo_0_en_open.png": "7fe2f7cc44c76d12ceafd0619a035bb3215f1cf9ea0e0643064425595ad9fc1a",
+              "it32r_led_photo_0_en_first.png": "04888cac8ca6779a4b474e0ba293d80664d6c95562ed919e31deb516e3a6d029",
+              "it32r_led_photo_0_en_max.png": "1532d896e6a3f169529e65a0563a25c4e487ed5ad11e90018102660be57003ad"
+            }
+          },
+          "rx_zh": {
+            "steps": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              1
+            ],
+            "pwm_compare_1_to_10": [
+              182,
+              264,
+              388,
+              513,
+              637,
+              762,
+              886,
+              1011,
+              1135,
+              1260
+            ],
+            "reopen_level": 2,
+            "buttons": {
+              "key_px": [
+                151,
+                88
+              ],
+              "slider_px": [
+                302,
+                60
+              ],
+              "taps_xy_on_blank": [
+                [
+                  159,
+                  50,
+                  1,
+                  0
+                ],
+                [
+                  80,
+                  96,
+                  1,
+                  0
+                ],
+                [
+                  81,
+                  50,
+                  0,
+                  0
+                ],
+                [
+                  21,
+                  80,
+                  1,
+                  0
+                ],
+                [
+                  238,
+                  50,
+                  1,
+                  1
+                ],
+                [
+                  300,
+                  19,
+                  1,
+                  0
+                ]
+              ],
+              "wheel_after_touch": [
+                2,
+                3,
+                2
+              ]
+            },
+            "low_battery_stop": true,
+            "replayed_png": {
+              "it32r_led_photo_4_zh_open.png": "8710c53691ead1694293ff9e1d8fb43e1f70270cfe3c0a2433428b2ef1380886",
+              "it32r_led_photo_4_zh_first.png": "1dd10ae6357e9a37bf2f92f2b06d35f70cd170d026cd30a0d140f33f9132dd23",
+              "it32r_led_photo_4_zh_max.png": "5fd051640d9159a4e9e6e22e0736d0333404bf65787296379857d134540eafb5"
+            }
+          },
+          "rx_en": {
+            "steps": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              1
+            ],
+            "pwm_compare_1_to_10": [
+              182,
+              264,
+              388,
+              513,
+              637,
+              762,
+              886,
+              1011,
+              1135,
+              1260
+            ],
+            "reopen_level": 2,
+            "buttons": {
+              "key_px": [
+                151,
+                88
+              ],
+              "slider_px": [
+                302,
+                60
+              ],
+              "taps_xy_on_blank": [
+                [
+                  159,
+                  50,
+                  1,
+                  0
+                ],
+                [
+                  80,
+                  96,
+                  1,
+                  0
+                ],
+                [
+                  81,
+                  50,
+                  0,
+                  0
+                ],
+                [
+                  21,
+                  80,
+                  1,
+                  0
+                ],
+                [
+                  238,
+                  50,
+                  1,
+                  1
+                ],
+                [
+                  300,
+                  19,
+                  1,
+                  0
+                ]
+              ],
+              "wheel_after_touch": [
+                2,
+                3,
+                2
+              ]
+            },
+            "low_battery_stop": true,
+            "replayed_png": {
+              "it32r_led_photo_4_en_open.png": "7fe2f7cc44c76d12ceafd0619a035bb3215f1cf9ea0e0643064425595ad9fc1a",
+              "it32r_led_photo_4_en_first.png": "04888cac8ca6779a4b474e0ba293d80664d6c95562ed919e31deb516e3a6d029",
+              "it32r_led_photo_4_en_max.png": "1532d896e6a3f169529e65a0563a25c4e487ed5ad11e90018102660be57003ad"
+            }
+          }
+        }
+      }
+    }
+  }
+}

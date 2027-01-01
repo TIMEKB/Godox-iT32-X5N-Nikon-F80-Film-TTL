@@ -1,22 +1,23 @@
 [简体中文](README.md) · [English](README.en.md) · **日本語** · [한국어](README.ko.md)
 
-# Godox iT32 + X5 N · Nikon F80 用フィルム TTL
+# Godox iT32 / iT32R + X5 N · Nikon F80 用フィルム TTL
 
-**Film TTL · F1.20**　露光中に F80 の信号で発光を停止します。クリップオンでもワイヤレスでも、iT32 の表示は `FTTL` です。
+**F1.0 プレビュー版**　クリップオンでもワイヤレスでも `FTTL` を選びます。露光中に F80 の信号で発光が止まり、前回の推定発光量、制御時間、停止理由が表示されます。SET を短く押すとモデリング LED が点灯します。ダイヤルで明るさを変え、もう一度 SET を押すと消灯して元の画面に戻ります。
+
+| 角型 iT32 | 丸型 iT32R |
+| --- | --- |
+| 純正 V1.18 | 純正 V1.02 |
+| ![iT32 装着時の記録](assets/en-dock-camera.png) | ![iT32R のフィルム表示](assets/round-dock.png) |
+| ![iT32 のワイヤレス調整](assets/en-rx-plus.png) | ![iT32R のモデリングライト設定](assets/round-led.png) |
+
+このリポジトリでは、従来の F1.20 に代わり、両機種の表記を **F1.0** に統一しました。ファームウェアは機種別です。X5 N は引き続き Photo が **BB18**、Engineering が **BB19** です。画像はオフラインで再現した画面です。
 
 > [!WARNING]
-> 角型 iT32 V1.18 と X5 N 専用の非公式プレビュー版です。丸型 iT32R は対象外です。本体の書き換えに伴い、X5 N も更新される場合があります。初期の試作版では待機中に意図しない連続発光が起きました。テスト用フィルムで確認し、大切な撮影には使わないでください。
+> 両機種とも F1.0 の検証はシミュレーションのみです。書き込み時に灯体とともに X5 N も更新される場合があります。初期の試作版では待機中に意図しない連続発光が起きました。テスト用フィルムで確認し、大切な撮影には使わないでください。
 
-[ソースと差分パッチ](https://github.com/TIMEKB/Godox-iT32-X5N-Nikon-F80-Film-TTL/releases/tag/F1.20) · [導入方法](GUIDE.ja.md) · [検証と既知の問題](TESTING.ja.md)
+[F1.0 のソースと差分パッチ](https://github.com/TIMEKB/Godox-iT32-X5N-Nikon-F80-Film-TTL/releases/tag/F1.0) · [導入方法](GUIDE.ja.md) · [検証と既知の問題](TESTING.ja.md)
 
-| 純正 V1.18 · TTL | F1.20 · フィルム TTL |
-| :--- | :--- |
-| ![純正のクリップオン表示](assets/en-stock-dock.png) | ![カメラの信号で停止](assets/en-dock-camera.png) |
-| 調光補正と撮影距離の目安 | 前回の推定発光量、発光時間、停止理由 |
-| ![純正のワイヤレス受信画面](assets/en-stock-rx.png) | ![発光量の上限を調整](assets/en-rx-plus.png) |
-| 純正のワイヤレス TTL | カメラ装着時の発光量を基準に上限を調整 |
-
-<sub>画像はファームウェアの英語表示をオフラインで再現したものです。TTL、M、Multi も使えます。FTTL は通常同調のみです。</sub>
+TTL、M、Multi も使えます。FTTL は通常同調のみです。純正ファームウェアと書き込みツールは別途ご用意ください。
 
 ## 測光するタイミングの違い
 

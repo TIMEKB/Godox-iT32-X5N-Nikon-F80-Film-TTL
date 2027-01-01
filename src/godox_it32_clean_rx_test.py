@@ -1,4 +1,4 @@
-"""FTTL F1.20, actual ARM gate and radio bit sequences, no hardware access.
+"""FTTL F1.0, actual ARM gate and radio bit sequences, no hardware access.
 
 The emulated peripheral clocks are deliberately synthetic. No camera, optical
 energy, RF propagation or calibrated oscillator measurements are claimed.

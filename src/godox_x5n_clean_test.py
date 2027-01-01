@@ -1,4 +1,4 @@
-"""Offline verification on the actual FTTL F1.20 Cortex-M0 binary.
+"""Offline verification on the actual FTTL F1.0 Cortex-M0 binary.
 
 The GPIO model emulates the radio pin, not its firmware entry points. Neither
 the old FIFO stub nor the old strobe stub is used. No physical I/O.
